@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.4.1 (03.12.2026)
+
+- **Versionen auf GitHub:** Der Export setzt je Version das Tag `v<x.y.z>`, GitHub baut dann die Images `<x.y.z>` und `latest`
+- **Lizenz:** Betrieb als Dienstleistung für Dritte (Hosting, SaaS) ist nicht erlaubt; Rechteinhaberin ist bamberger/it
+
 ## 0.4.0 (03.12.2026)
 
 - **Name:** Oberfläche, Anmeldeseite und Dokumentation heißen jetzt **Theoria** (vorher „Helios Rundgänge“)

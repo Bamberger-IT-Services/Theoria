@@ -64,7 +64,7 @@ Helios zieht das Image mit festem Tag und setzt `BASE_PATH=/rundgang`, `SECRET_K
 
 ## Lizenz
 
-Theoria darf jeder kostenlos und unverändert nutzen, privat und geschäftlich. Änderungen, Forks, Weitergabe und Verkauf des Quelltexts sind nicht erlaubt, siehe `LICENSE`. Fremdkomponenten haben ihre eigenen Lizenzen.
+Theoria darf jeder kostenlos und unverändert nutzen, privat und geschäftlich. Änderungen, Forks, Weitergabe und Verkauf des Quelltexts sowie der Betrieb als Dienstleistung für Dritte sind nicht erlaubt, siehe `LICENSE`. Fremdkomponenten haben ihre eigenen Lizenzen.
 
 ## Aktuelle Grenzen
 

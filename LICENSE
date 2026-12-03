@@ -1,6 +1,6 @@
 Theoria
-Copyright (c) 2026 Bamberger IT Services. Alle Rechte vorbehalten.
-Copyright (c) 2026 Bamberger IT Services. All rights reserved.
+Copyright (c) 2026 bamberger/it. Alle Rechte vorbehalten.
+Copyright (c) 2026 bamberger/it. All rights reserved.
 
 DEUTSCH
 
@@ -11,6 +11,8 @@ DEUTSCH
    abgeleitete Werke zu erstellen, insbesondere Forks, Abspaltungen und Nachbauten auf Grundlage
    des Quelltexts, ihn zu veröffentlichen, an Dritte weiterzugeben oder zu verkaufen. Unberührt
    bleiben die vorgesehenen Einstellungen (Konfiguration) und Kopien für Sicherung und Betrieb.
+   Ebenso wenig erlaubt ist es, Theoria als Dienstleistung für Dritte zu betreiben, etwa als
+   Hosting- oder Software-as-a-Service-Angebot. Der Betrieb für die eigenen Zwecke bleibt erlaubt.
 
 3. Die Nutzungsbedingungen von GitHub erlauben anderen Nutzern, öffentliche Repositories dort zu
    forken. Das gilt nur im Rahmen dieser Bedingungen und erlaubt keine Änderung, Weitergabe oder
@@ -29,7 +31,9 @@ ENGLISH
 2. Not permitted without prior written permission: modifying the source code or parts of it,
    creating derivative works, in particular forks, spin-offs and re-implementations based on the
    source code, publishing it, passing it on to third parties or selling it. Provided settings
-   (configuration) and copies for backup and operation are not affected.
+   (configuration) and copies for backup and operation are not affected. Nor is it permitted to
+   operate Theoria as a service for third parties, for example as a hosting or software-as-a-service
+   offering. Running it for your own purposes remains permitted.
 
 3. GitHub's terms of service allow other users to fork public repositories on GitHub. This applies
    only under those terms and does not permit modifying, distributing or using a fork contrary to
