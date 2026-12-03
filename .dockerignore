@@ -1,0 +1,11 @@
+.env
+.env.*
+data
+node_modules
+test
+.git
+screenshots
+
+.local-docker
+
+local-assets

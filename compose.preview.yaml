@@ -1,0 +1,6 @@
+# Ausschließlich lokale Vorschau: Port bleibt an 127.0.0.1 gebunden.
+services:
+  rundgaenge:
+    environment:
+      NODE_ENV: development
+      EDITOR_PASSWORD: ""

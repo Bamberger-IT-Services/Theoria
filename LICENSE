@@ -1,21 +1,41 @@
-MIT License
+Theoria
+Copyright (c) 2026 Bamberger IT Services. Alle Rechte vorbehalten.
+Copyright (c) 2026 Bamberger IT Services. All rights reserved.
 
-Copyright (c) 2026 Bamberger IT-Services
+DEUTSCH
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. Nutzung erlaubt. Jede Person und jede Organisation darf Theoria kostenlos herunterladen,
+   installieren und betreiben, privat und geschäftlich, in unveränderter Form.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+2. Nicht erlaubt ohne vorherige schriftliche Genehmigung: den Quelltext oder Teile davon zu ändern,
+   abgeleitete Werke zu erstellen, insbesondere Forks, Abspaltungen und Nachbauten auf Grundlage
+   des Quelltexts, ihn zu veröffentlichen, an Dritte weiterzugeben oder zu verkaufen. Unberührt
+   bleiben die vorgesehenen Einstellungen (Konfiguration) und Kopien für Sicherung und Betrieb.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+3. Die Nutzungsbedingungen von GitHub erlauben anderen Nutzern, öffentliche Repositories dort zu
+   forken. Das gilt nur im Rahmen dieser Bedingungen und erlaubt keine Änderung, Weitergabe oder
+   Nutzung eines Forks entgegen Nummer 2.
+
+4. Die Software wird ohne jede Gewährleistung bereitgestellt, soweit das Gesetz es zulässt.
+
+5. Fremdkomponenten (three.js, ssh2, Schriften, Lucide-Icons) stehen unter ihren eigenen Lizenzen,
+   siehe THREE-LICENSE.txt und die Lizenzdateien in public/fonts/.
+
+ENGLISH
+
+1. Use permitted. Anyone may download, install and run Theoria free of charge, for private and
+   commercial purposes, in unmodified form.
+
+2. Not permitted without prior written permission: modifying the source code or parts of it,
+   creating derivative works, in particular forks, spin-offs and re-implementations based on the
+   source code, publishing it, passing it on to third parties or selling it. Provided settings
+   (configuration) and copies for backup and operation are not affected.
+
+3. GitHub's terms of service allow other users to fork public repositories on GitHub. This applies
+   only under those terms and does not permit modifying, distributing or using a fork contrary to
+   section 2.
+
+4. The software is provided without warranty of any kind, to the extent the law allows.
+
+5. Third-party components (three.js, ssh2, fonts, Lucide icons) remain under their own licences,
+   see THREE-LICENSE.txt and the licence files in public/fonts/.

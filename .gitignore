@@ -1,0 +1,12 @@
+.env
+.env.*
+data/
+node_modules/
+screenshots/
+
+.local-docker/
+
+local-assets/
+
+.DS_Store
+!.env.example

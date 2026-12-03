@@ -1,0 +1,103 @@
+---
+titel: Eigenständig installieren, mit Webserver
+app-hilfe-id: installation-eigenstaendig
+gilt-ab-version: 1.4.0
+zuletzt-geprüft: 2026-12-03
+---
+
+# Eigenständig installieren, mit Webserver
+
+Wofür: Den Rundgang-Dienst ohne Helios auf einem eigenen Server betreiben, samt Webserver mit HTTPS. Das Installationsprogramm fragt alles Nötige und legt die Konfiguration selbst an. Du musst keine Datei von Hand bearbeiten.
+
+Läuft der Dienst unter Helios, brauchst du diese Anleitung nicht. Helios liefert die Rundgänge dann selbst aus, die Oberfläche erkennt das und zeigt es an.
+
+## Was passiert
+
+Der Dienst liefert Rundgänge selbst aus. Für das Internet fehlt nur ein Webserver davor, der HTTPS spricht und sich um das Zertifikat kümmert. Das Programm installiert dafür auf Wunsch **Caddy** gleich mit. Du gibst eine Adresse an, Caddy holt sich das Zertifikat selbst und erneuert es.
+
+Du kannst den Webserver auch weglassen und einen eigenen Proxy verwenden, z. B. den Nginx Proxy Manager ([Betrieb hinter Nginx Proxy Manager](09-betrieb-proxy.md)).
+
+## Das brauchst du
+
+- Einen **Linux-Server** mit Internetanschluss (z. B. gemieteter virtueller Server), 2 GB Arbeitsspeicher und genug Platz für deine Panoramen. Du brauchst einen Zugang per SSH.
+- **Docker** mit dem Compose-Plugin. Anleitung des Herstellers: <https://docs.docker.com/engine/install/>
+- Eine **Adresse** für die Rundgänge, z. B. `rundgang.deine-firma.de`. Bei deinem Domain-Anbieter legst du einen **A-Eintrag** an, der auf die Adresse deines Servers zeigt. Dort heißt das Feld meist „DNS“ oder „Nameserver“. Ohne diesen Eintrag bekommt der Webserver kein Zertifikat.
+- Die **Ports 80 und 443** des Servers müssen von außen erreichbar und frei sein. Läuft dort schon ein Webserver, nimm Weg 2 unten.
+
+## Installieren
+
+1. Per SSH auf dem Server anmelden und den Code holen:
+
+   ```bash
+   git clone <Adresse-des-Repositorys> rundgang
+   cd rundgang
+   ```
+
+   Das Installationsprogramm ist ab Version 0.2.0 im Zweig `main`. Bis dahin hänge `-b develop` an den Befehl an.
+
+2. Das Programm starten:
+
+   ```bash
+   bash deploy/installieren.sh
+   ```
+
+3. Die Fragen beantworten. Mit Enter übernimmst du die Vorgabe in eckigen Klammern.
+
+   | Frage | Antwort |
+   |---|---|
+   | **Webserver mitinstallieren?** | `j`, wenn auf dem Server noch kein Webserver läuft. Sonst `n` |
+   | **Adresse für die Rundgänge** | z. B. `rundgang.deine-firma.de`, ohne `https://` |
+   | **E-Mail-Adresse** | Für Hinweise der Zertifizierungsstelle. Darf leer bleiben |
+   | **Verwaltung: tunnel oder internet?** | `tunnel` ist am sichersten, die Verwaltung ist dann nur über eine SSH-Verbindung erreichbar. `internet` gibt ihr eine eigene Adresse mit Anmeldung |
+   | **Nur diese Adressen zulassen** | Bei `internet`: deine Büro-Adresse oder dein VPN, z. B. `203.0.113.7`. Leer heißt: von überall, nur mit Passwort |
+
+4. Warten. Beim ersten Mal baut das Programm den Dienst, das dauert einige Minuten. Am Ende steht „Fertig. Der Dienst läuft.“
+
+Das Programm legt Passwort und Schlüssel selbst an und speichert sie in `deploy/.env`. Es zeigt sie nicht an. Das Passwort für die Anmeldung zeigst du so an:
+
+```bash
+grep EDITOR_PASSWORD deploy/.env
+```
+
+Lege Passwort und die Zeile `SECRET_KEY` in deinen Passwortmanager. Ohne `SECRET_KEY` sind gespeicherte KI-Schlüssel und Zugangsdaten nicht mehr lesbar.
+
+## Verwaltung öffnen
+
+**Bei `internet`:** die Adresse öffnen, die das Programm am Ende nennt, und mit dem Passwort anmelden.
+
+**Bei `tunnel`:** Auf deinem Rechner (nicht auf dem Server) eine Verbindung aufbauen und offen lassen:
+
+```bash
+ssh -L 3511:127.0.0.1:3511 benutzer@adresse-des-servers
+```
+
+Dann im Browser <http://localhost:3511> öffnen und anmelden.
+
+## Prüfen
+
+- `https://rundgang.deine-firma.de/health` zeigt `{"status":"ok"}`. Beim ersten Aufruf braucht der Webserver einen Moment für das Zertifikat.
+- In der Verwaltung zeigt **„Teilen und exportieren“ → „Auf Webserver hochladen“**: „Der Webserver dieser Installation liefert deinen Rundgang aus“. Das heißt, die Installation hat den Webserver erkannt. Nach dem Veröffentlichen steht der Link im Reiter **„Link und Einbetten“**.
+
+## Weg 2: ohne mitinstallierten Webserver
+
+Antworte bei der Frage nach dem Webserver mit `n`. Das Programm fragt dann nach den beiden Adressen, die dein Proxy ausliefert, und startet den Dienst ohne Webserver. Den Proxy richtest du nach [Betrieb hinter Nginx Proxy Manager](09-betrieb-proxy.md) ein.
+
+## Wenn etwas nicht klappt
+
+| Das passiert | Das ist meist der Grund | Das hilft |
+|---|---|---|
+| „Docker ist nicht installiert“ | Docker fehlt | Anleitung des Herstellers, Link oben |
+| „Docker antwortet nicht“ | Dienst nicht gestartet, oder dein Benutzer darf Docker nicht benutzen | `sudo systemctl start docker`, danach `sudo usermod -aG docker $USER` und neu anmelden |
+| „… ist keine gültige Adresse“ | `https://`, ein Pfad oder ein Tippfehler in der Adresse | Nur den Namen eingeben, z. B. `rundgang.deine-firma.de` |
+| „deploy/.env gibt es schon“ | Eine frühere Installation | Das Programm überschreibt nie von selbst. Wirklich neu anfangen: Datei vorher sichern und löschen |
+| Browser warnt vor dem Zertifikat | Die Adresse zeigt noch nicht auf den Server, oder Port 80 und 443 sind zu | A-Eintrag und Firewall prüfen, ein paar Minuten warten. Meldungen: `docker compose -f deploy/compose.proxy.yaml -f deploy/compose.caddy.yaml -p heliosrundgaenge logs caddy` |
+| Verwaltung meldet „Kein Zugriff“ | Deine Adresse steht nicht in der Zugriffsliste | Datei `deploy/Caddyfile` öffnen, Adresse bei `remote_ip` ergänzen, dann `docker compose -f deploy/compose.proxy.yaml -f deploy/compose.caddy.yaml -p heliosrundgaenge restart caddy` |
+
+## Updates und Sicherung
+
+```bash
+git pull
+docker compose -f deploy/compose.proxy.yaml -f deploy/compose.caddy.yaml --env-file deploy/.env -p heliosrundgaenge up -d --build
+```
+
+Ohne mitinstallierten Webserver lässt du `-f deploy/compose.caddy.yaml` weg. Sichere regelmäßig `deploy/.env` und das Volume des Dienstes. Der Befehl dafür steht in [Betrieb hinter Nginx Proxy Manager](09-betrieb-proxy.md#sicherung). Die Zertifikate liegen im Volume `caddy_data`. Sie müssen nicht gesichert werden, gehen sie verloren, holt Caddy neue.

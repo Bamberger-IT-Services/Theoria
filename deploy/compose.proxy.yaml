@@ -1,0 +1,47 @@
+# deploy/compose.proxy.yaml – Produktion hinter Nginx Proxy Manager
+# Start: docker compose -f deploy/compose.proxy.yaml --env-file deploy/.env up -d --build
+# Werte (Passwort, SECRET_KEY, Adressen) stehen in deploy/.env (Vorlage: deploy/.env.example).
+name: heliosrundgaenge
+services:
+  rundgaenge:
+    build: ..
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PUBLIC_PORT: 3010          # nur Rundgänge (/r/…, /api/public/…, Viewer-Dateien, /health)
+      ADMIN_PORT: 3011           # Editor, Anmeldung und API
+      TRUST_PROXY: "1"           # X-Forwarded-For werten, Cookies mit Secure
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}   # Netz des NPM, z. B. 172.20.0.0/16
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Bitte PUBLIC_ORIGIN setzen}
+      ADMIN_ORIGIN: ${ADMIN_ORIGIN:?Bitte ADMIN_ORIGIN setzen}
+      EMBED_ORIGINS: ${EMBED_ORIGINS:-}
+      HELIOS_ORIGIN: ${HELIOS_ORIGIN:-}
+      DOCS_URL: ${DOCS_URL:-}
+      ALLOW_BASIC_AUTH: ${ALLOW_BASIC_AUTH:-0}
+      EDITOR_PASSWORD: ${EDITOR_PASSWORD:?Bitte EDITOR_PASSWORD setzen}
+      SECRET_KEY: ${SECRET_KEY:?Bitte SECRET_KEY setzen}
+    volumes:
+      - rundgaenge:/data
+    networks: [proxy]
+    ports:
+      - "127.0.0.1:3511:3011"     # Notzugang per SSH-Tunnel, optional
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    pids_limit: 200
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "5" }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3010/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  rundgaenge:
+networks:
+  proxy:
+    external: true            # einmalig: docker network create proxy

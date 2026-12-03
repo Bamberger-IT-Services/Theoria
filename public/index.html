@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Helios · 3D-Rundgänge</title>
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/roboto-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/roboto-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip-link" href="#app">Zum Inhalt springen</a>
+<header class="app-header" id="app-header">
+  <a class="app-brand" href="/" id="app-home">
+    <picture>
+      <source srcset="/brand/wortmarke-dunkel.svg" media="(prefers-color-scheme: dark)">
+      <img src="/brand/wortmarke.svg" alt="bamberger/it" width="140" height="26">
+    </picture>
+    <span class="app-brand-product">Helios <span>Rundgänge</span></span>
+  </a>
+  <p class="app-context" id="app-context" hidden></p>
+  <div class="app-header-actions">
+    <button type="button" class="btn btn-ghost" id="help-open" aria-haspopup="dialog"><span class="btn-label">Hilfe</span></button>
+    <button type="button" class="btn btn-ghost" id="targets-open" aria-haspopup="dialog"><span class="btn-label">Veröffentlichungsziele</span></button>
+    <button type="button" class="btn btn-ghost" id="ai-settings"><span class="btn-label">KI-Einstellungen</span></button>
+    <button type="button" class="btn btn-ghost" data-action="logout" hidden><span class="btn-label">Abmelden</span></button>
+  </div>
+</header>
+<main id="app" tabindex="-1"></main>
+<div id="status" class="toast" role="status" aria-live="polite" hidden></div>
+<script type="module" src="/auth.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

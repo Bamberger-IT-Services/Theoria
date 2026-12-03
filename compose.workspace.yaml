@@ -1,0 +1,8 @@
+# Lokale Daten außerhalb des Service-Codes; Host-Benutzer für Bind-Mount-Rechte.
+services:
+  rundgaenge:
+    user: "${RUNDGANG_UID:?}:${RUNDGANG_GID:?}"
+    volumes:
+      - type: bind
+        source: ${RUNDGANG_DATA_DIR:?}
+        target: /data
