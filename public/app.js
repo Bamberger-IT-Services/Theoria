@@ -2580,7 +2580,7 @@ function openAiSettings() {
   for (const key of ["objectId", "unitId", "unitName", "objectName", "embed"])
     if (context.get(key)) keep.set(key, context.get(key));
   document.querySelector("#app-home").href = BASE + "/" + (keep.size ? "?" + keep : "");
-  document.querySelector("#app-home").setAttribute("aria-label", "Helios Rundgänge – zur Übersicht");
+  document.querySelector("#app-home").setAttribute("aria-label", "Theoria Rundgänge – zur Übersicht");
 }
 window.onbeforeunload = (e) => {
   if (dirty || kiReview?.open().length) {

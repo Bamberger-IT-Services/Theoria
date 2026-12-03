@@ -35,12 +35,41 @@ Wofür: Den Dienst im Helios-Verbund unter derselben Adresse wie Helios betreibe
 - Der **Proxy leitet den Pfad unverändert weiter**. Schneidet er `/rundgang` ab, findet der Dienst nichts (404).
 - Helios und Rundgang teilen so den Ursprung: Die Anmeldung per Cookie funktioniert im eingebetteten Rahmen ohne Subdomains. Der Abschnitt zur Anmeldung weiter oben gilt damit nur noch für getrennte Adressen.
 - **Image aus dem öffentlichen Repository:** `ghcr.io/<Besitzer>/theoria` mit den Tags `<x.y.z>`, `latest` (nur reine Versionen) und `main`. Es lässt sich ohne Anmeldung ziehen und braucht keine interne Adresse.
-- **Image aus der Registry der Organisation:** `<Registry>/bamberger-it-services/rundgang` mit Tag `develop-<sha12>` bzw. `develop` (Push auf `develop`), `main-<sha12>` bzw. `main` und `<version>` bzw. `latest` (Tag `v<version>`). `latest` gibt es nur für reine Versionstags `v<x.y.z>`. Für Installationen das feste Tag nehmen; es gehört zu genau einem Commit, wird bei einem erneuten Lauf aber neu gebaut und überschrieben.
+- **Image aus der Registry der Organisation:** `<Registry>/bamberger-it-services/theoria` mit Tag `develop-<sha12>` bzw. `develop` (Push auf `develop`), `main-<sha12>` bzw. `main` und `<version>` bzw. `latest` (Tag `v<version>`). `latest` gibt es nur für reine Versionstags `v<x.y.z>`. Für Installationen das feste Tag nehmen; es gehört zu genau einem Commit, wird bei einem erneuten Lauf aber neu gebaut und überschrieben.
 - **Volume:** `/data` (Rundgänge, Bilder, Einstellungen). Mit in die Sicherung aufnehmen.
 - **Umgebungsvariablen:** `BASE_PATH`, `SECRET_KEY`, `EDITOR_PASSWORD`, `TRUST_PROXY=1`, `TRUSTED_PROXIES`, `HELIOS_ORIGIN`, `ADMIN_ORIGIN`, `PUBLIC_ORIGIN`. Die Ursprünge ohne Pfad angeben, z. B. `https://helios.example`; den Pfad hängt der Dienst selbst an (Link, Einbettcode, QR-Code: `https://helios.example/rundgang/r/<publicId>`).
 - **`TRUST_PROXY=1` nur mit HTTPS** am Proxy setzen: Das Sitzungs-Cookie ist dann `Secure`. Über reines HTTP verwirft der Browser es, die Anmeldung landet ohne Fehlermeldung wieder auf der Anmeldeseite.
 - **`TRUSTED_PROXIES`** auf das Netz des Proxys setzen (z. B. das Docker-Netz `172.18.0.0/16`). Ohne Angabe vertraut der Dienst jedem `X-Forwarded-For`; jeder könnte sich damit eine andere Absender-IP geben, auch gegenüber der Anmeldesperre.
 - **Aufruf aus Helios:** `/rundgang/?objectId=…&unitId=…` im eigenen Fenster, ohne `&embed=1`. Alle Pfade dieser Anleitung liegen dann unter `/rundgang`.
 - Gespeicherte Rundgänge sind unabhängig vom Pfad: Ein Wechsel von der Wurzel auf `/rundgang` (oder zurück) braucht keine Umstellung der Daten. Bereits verschickte Links `/r/<publicId>` ändern sich dabei, Einbettungen und Links müssen angepasst werden.
+
+## Umzug auf Theoria (einmalig)
+
+Seit Version 0.4.0 heißt das Image `theoria` statt `rundgang`. Wer Theoria in Helios neu installiert, nimmt seine Daten so mit. **Updates danach sind ganz normal: Das Datenvolume bleibt, nichts muss kopiert werden.**
+
+1. **`SECRET_KEY` und `EDITOR_PASSWORD` notieren** (aus der bisherigen Konfiguration in Helios, in den Passwortmanager). Die neue Installation braucht dieselben Werte, sonst sind gespeicherte KI-Schlüssel und Zugangsdaten nicht mehr lesbar.
+2. Namen des Containers suchen (`docker ps`) und das Volume ermitteln, das unter `/data` liegt:
+
+   ```bash
+   docker inspect NAME-DES-CONTAINERS --format '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}'
+   ```
+
+3. Container stoppen und die Daten in eine Datei sichern:
+
+   ```bash
+   docker stop NAME-DES-CONTAINERS
+   docker run --rm -v NAME-DES-VOLUMES:/data:ro -v "$PWD":/backup alpine tar czf /backup/theoria-daten.tgz -C /data .
+   ```
+
+4. In Helios die bisherige Installation entfernen. **Das alte Volume nicht löschen**, solange nicht alles geprüft ist. Dann mit dem Image `theoria` und den notierten Werten neu installieren.
+5. Den neuen Container stoppen, sein Volume wie in Schritt 2 ermitteln und die Sicherung einspielen. Ist es dasselbe Volume wie vorher, entfällt dieser Schritt.
+
+   ```bash
+   docker stop NAME-DES-NEUEN-CONTAINERS
+   docker run --rm -v NAME-DES-NEUEN-VOLUMES:/data -v "$PWD":/backup alpine sh -c 'tar xzf /backup/theoria-daten.tgz -C /data && chown -R 1000:1000 /data'
+   docker start NAME-DES-NEUEN-CONTAINERS
+   ```
+
+6. Anmelden und prüfen, dass deine Rundgänge da sind. Die Datei `theoria-daten.tgz` enthält deine Daten: sicher aufbewahren oder löschen.
 
 Einzelheiten und die Eintragungen für Helios stehen in `integration/HELIOS.md`.

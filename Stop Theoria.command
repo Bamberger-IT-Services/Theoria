@@ -9,4 +9,4 @@ export RUNDGANG_GID=$(id -g)
 cd "$SERVICE_DIR"
 DOCKER_ENDPOINT=$(docker context inspect --format '{{.Endpoints.docker.Host}}')
 docker --config "$RUNDGANG_WORKSPACE/.local-docker" --host "$DOCKER_ENDPOINT" compose --env-file "$RUNDGANG_WORKSPACE/.env" -f compose.yaml -f compose.preview.yaml -f compose.workspace.yaml stop
-echo 'Helios Rundgänge ist gestoppt. Alle gespeicherten Rundgänge bleiben erhalten.'
+echo 'Theoria ist gestoppt. Alle gespeicherten Rundgänge bleiben erhalten.'

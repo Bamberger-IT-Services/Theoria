@@ -21,7 +21,7 @@ docker --config "$RUNDGANG_WORKSPACE/.local-docker" --host "$DOCKER_ENDPOINT" co
 for attempt in {1..60}; do
   if curl --silent --fail http://127.0.0.1:3500/health >/dev/null; then
     open http://localhost:3500/
-    echo 'Helios Rundgänge läuft auf http://localhost:3500/'
+    echo 'Theoria läuft auf http://localhost:3500/'
     exit 0
   fi
   sleep 1

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.4.0 (03.12.2026)
+
+- **Name:** Oberfläche, Anmeldeseite und Dokumentation heißen jetzt **Theoria** (vorher „Helios Rundgänge“)
+- **Technische Namen:** Image `theoria` statt `rundgang`, Compose-Projekt und Datenvolume `theoria…`, Paketname `theoria`, Startdateien „Start/Stop Theoria.command“. **Einmalig nötig:** Daten ins neue Volume übernehmen (`deploy/daten-uebernehmen.sh`, Anleitungen 10 und 13). Die Helios-Bezüge (Objekt- und Einheit-ID, Kontextzeile, `BASE_PATH=/rundgang`) bleiben
+
 ## 0.3.1 (03.12.2026)
 
 Korrektur: Der Export nach GitHub läuft jetzt an.

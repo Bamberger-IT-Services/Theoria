@@ -1,4 +1,4 @@
-name: heliosrundgaenge
+name: theoria
 services:
   rundgaenge:
     build: .

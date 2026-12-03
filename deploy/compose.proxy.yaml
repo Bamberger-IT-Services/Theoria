@@ -1,7 +1,7 @@
 # deploy/compose.proxy.yaml – Produktion hinter Nginx Proxy Manager
 # Start: docker compose -f deploy/compose.proxy.yaml --env-file deploy/.env up -d --build
 # Werte (Passwort, SECRET_KEY, Adressen) stehen in deploy/.env (Vorlage: deploy/.env.example).
-name: heliosrundgaenge
+name: theoria
 services:
   rundgaenge:
     build: ..

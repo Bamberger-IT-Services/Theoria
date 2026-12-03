@@ -12,7 +12,7 @@ set -euo pipefail
 HIER=$(cd "$(dirname "$0")" && pwd)
 NUR_ERZEUGEN=0
 [ "${1:-}" = "--nur-erzeugen" ] && NUR_ERZEUGEN=1
-PROJEKT=${RUNDGANG_PROJEKT:-heliosrundgaenge}
+PROJEKT=${RUNDGANG_PROJEKT:-theoria}
 
 # ── Antworten (vorbelegt, wenn als Umgebungsvariable gesetzt) ────────────────────────────
 WEBSERVER=${RUNDGANG_WEBSERVER:-}      # ja = Webserver mit HTTPS mitinstallieren, nein = eigener Proxy

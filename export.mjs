@@ -139,7 +139,7 @@ export function htaccess(enquiry, embedOrigins = []) {
     ...CSP_END,
     "frame-ancestors " + ["'self'", ...embedOrigins].join(" "),
   ].join("; ");
-  return `# Erzeugt von Helios Rundgänge. Gilt nur für diesen Ordner.
+  return `# Erzeugt von Theoria. Gilt nur für diesen Ordner.
 DirectoryIndex index.html
 Options -Indexes
 

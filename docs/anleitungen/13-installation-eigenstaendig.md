@@ -90,14 +90,27 @@ Antworte bei der Frage nach dem Webserver mit `n`. Das Programm fragt dann nach 
 | „Docker antwortet nicht“ | Dienst nicht gestartet, oder dein Benutzer darf Docker nicht benutzen | `sudo systemctl start docker`, danach `sudo usermod -aG docker $USER` und neu anmelden |
 | „… ist keine gültige Adresse“ | `https://`, ein Pfad oder ein Tippfehler in der Adresse | Nur den Namen eingeben, z. B. `rundgang.deine-firma.de` |
 | „deploy/.env gibt es schon“ | Eine frühere Installation | Das Programm überschreibt nie von selbst. Wirklich neu anfangen: Datei vorher sichern und löschen |
-| Browser warnt vor dem Zertifikat | Die Adresse zeigt noch nicht auf den Server, oder Port 80 und 443 sind zu | A-Eintrag und Firewall prüfen, ein paar Minuten warten. Meldungen: `docker compose -f deploy/compose.proxy.yaml -f deploy/compose.caddy.yaml -p heliosrundgaenge logs caddy` |
-| Verwaltung meldet „Kein Zugriff“ | Deine Adresse steht nicht in der Zugriffsliste | Datei `deploy/Caddyfile` öffnen, Adresse bei `remote_ip` ergänzen, dann `docker compose -f deploy/compose.proxy.yaml -f deploy/compose.caddy.yaml -p heliosrundgaenge restart caddy` |
+| Browser warnt vor dem Zertifikat | Die Adresse zeigt noch nicht auf den Server, oder Port 80 und 443 sind zu | A-Eintrag und Firewall prüfen, ein paar Minuten warten. Meldungen: `docker compose -f deploy/compose.proxy.yaml -f deploy/compose.caddy.yaml -p theoria logs caddy` |
+| Verwaltung meldet „Kein Zugriff“ | Deine Adresse steht nicht in der Zugriffsliste | Datei `deploy/Caddyfile` öffnen, Adresse bei `remote_ip` ergänzen, dann `docker compose -f deploy/compose.proxy.yaml -f deploy/compose.caddy.yaml -p theoria restart caddy` |
+
+## Von einer Installation vor Version 0.4.0 (einmalig)
+
+Bis 0.3 hieß das Projekt `heliosrundgaenge`, jetzt `theoria`. Damit ändert sich auch der Name des Datenvolumes. So kommen deine Daten mit, spätere Updates brauchen das nicht mehr:
+
+```bash
+docker compose -f deploy/compose.proxy.yaml -p heliosrundgaenge down
+git pull
+bash deploy/daten-uebernehmen.sh
+docker compose -f deploy/compose.proxy.yaml --env-file deploy/.env -p theoria up -d --build
+```
+
+Bei mitinstalliertem Webserver in beiden `docker compose`-Befehlen zusätzlich `-f deploy/compose.caddy.yaml` angeben. Der Webserver holt dann ein neues Zertifikat. **`down` ohne `-v`**: Mit `-v` würden die Daten gelöscht. `deploy/.env` bleibt unverändert, `SECRET_KEY` darf sich nicht ändern. Das alte Volume bleibt als Rückfallkopie erhalten, bis du es selbst entfernst.
 
 ## Updates und Sicherung
 
 ```bash
 git pull
-docker compose -f deploy/compose.proxy.yaml -f deploy/compose.caddy.yaml --env-file deploy/.env -p heliosrundgaenge up -d --build
+docker compose -f deploy/compose.proxy.yaml -f deploy/compose.caddy.yaml --env-file deploy/.env -p theoria up -d --build
 ```
 
 Ohne mitinstallierten Webserver lässt du `-f deploy/compose.caddy.yaml` weg. Sichere regelmäßig `deploy/.env` und das Volume des Dienstes. Der Befehl dafür steht in [Betrieb hinter Nginx Proxy Manager](09-betrieb-proxy.md#sicherung). Die Zertifikate liegen im Volume `caddy_data`. Sie müssen nicht gesichert werden, gehen sie verloren, holt Caddy neue.

@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 const root = path.dirname(fileURLToPath(import.meta.url));
 const env = process.env;
 function fatal(message) {
-  console.error("Helios Rundgänge startet nicht: " + message);
+  console.error("Theoria startet nicht: " + message);
   process.exit(1);
 }
 const production = env.NODE_ENV === "production";
@@ -844,7 +844,7 @@ logEvent("start", {
   auth: auth.enabled ? (env.ALLOW_BASIC_AUTH === "1" ? "session+basic" : "session") : "aus",
   encryption: secretKey ? "SECRET_KEY" : "Masterdatei (nur Entwicklung)",
   message:
-    "Helios Rundgänge: " +
+    "Theoria: " +
     listeners.map(([m, s]) => m + " http://localhost:" + s.address().port).join(", "),
 });
 auditImages(images, state).then(

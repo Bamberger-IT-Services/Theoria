@@ -131,7 +131,7 @@ ssh -L 3511:127.0.0.1:3511 benutzer@server
 ## Sicherung
 
 ```sh
-docker run --rm -v heliosrundgaenge_rundgaenge:/data:ro -v /srv/backup:/backup alpine \
+docker run --rm -v theoria_rundgaenge:/data:ro -v /srv/backup:/backup alpine \
   tar czf /backup/rundgaenge-$(date +%F).tgz -C /data .
 find /srv/backup -name 'rundgaenge-*.tgz' -mtime +14 -delete
 ```

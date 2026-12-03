@@ -1,4 +1,4 @@
-# Helios · 3D-Rundgänge – Dokumentation
+# Theoria · 3D-Rundgänge – Dokumentation
 
 Anleitungen für Anwender und Administratoren. Diese Dateien sind die einzige Quelle: Die Anwendung zeigt sie in ihrer Hilfe an, Forgejo zeigt sie im Repository und im Wiki.
 

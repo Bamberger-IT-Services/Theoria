@@ -49,7 +49,7 @@ Helios betreibt den Dienst unter `<Helios-Adresse>/rundgang` (Entscheidung 16.11
 - `POST /api/projects/:id/publish` liefert `url` mit Präfix (`/rundgang/r/<publicId>`). `PUBLIC_ORIGIN` bleibt ein Ursprung ohne Pfad; der Dienst hängt `BASE_PATH` selbst an (`publicBase` in `GET /api/distribution`, daraus Link, Einbettcode und QR-Code, sowie das Export-Anfrageformular).
 - Aufruf aus Helios: `/rundgang/?objectId=…&unitId=…` im eigenen Fenster (ohne `&embed=1`; das bleibt der Einbettung in einen Rahmen vorbehalten).
 
-**Image** (öffentlich: `ghcr.io/<Besitzer>/theoria`, Tags `<x.y.z>`, `latest`, `main`; oder Registry der Organisation): `<Registry>/bamberger-it-services/rundgang`
+**Image** (öffentlich: `ghcr.io/<Besitzer>/theoria`, Tags `<x.y.z>`, `latest`, `main`; oder Registry der Organisation): `<Registry>/bamberger-it-services/theoria`
 
 | Tag | Quelle |
 |---|---|
@@ -62,7 +62,7 @@ Das feste Tag (`…-<sha12>`, `<version>`) gehört zu genau einem Commit; die Re
 
 **Was Helios eintragen muss** (Compose-Dienst `rundgang`):
 
-- `image: <Registry>/bamberger-it-services/rundgang:<tag>`; ohne HTTPS muss der Docker-Daemon die Registry als `insecure-registries` kennen.
+- `image: <Registry>/bamberger-it-services/theoria:<tag>`; ohne HTTPS muss der Docker-Daemon die Registry als `insecure-registries` kennen.
 - Volume: `/data` (Projekte, Bilder, KI-Konfiguration, Einstellungen) als benanntes Volume oder Ordner, Sicherung nicht vergessen. Der Dienst läuft als Benutzer `node` (UID 1000) und schreibt nur nach `/data`.
 - Umgebungsvariablen: `BASE_PATH=/rundgang`, `SECRET_KEY` (Pflicht, erzeugen mit `openssl rand -base64 32`, getrennt sichern), `EDITOR_PASSWORD` (Pflicht, mindestens 16 Zeichen), `TRUST_PROXY=1` (nur hinter einem Proxy mit HTTPS: Das Sitzungs-Cookie ist dann `Secure`, über HTTP verwirft es der Browser und die Anmeldung kehrt stumm zur Anmeldeseite zurück), dazu `TRUSTED_PROXIES=<Netz des Proxys>` (z. B. das Docker-Netz `172.18.0.0/16`; ohne Angabe vertraut der Dienst jedem `X-Forwarded-For` und damit jeder angegebenen Absender-IP, auch für die Anmeldesperre), `HELIOS_ORIGIN=<Helios-Ursprung>`, `ADMIN_ORIGIN=<Helios-Ursprung>`, `PUBLIC_ORIGIN=<Helios-Ursprung>` – jeweils nur Ursprung ohne Pfad, z. B. `https://helios.example`. `PORT` bleibt 3010; ohne `ADMIN_PORT` bedient ein Port Besucher und Verwaltung.
 - Healthcheck steckt im Image (`${BASE_PATH}/health`); kein Port nach außen veröffentlichen, nur im Docker-Netz erreichbar machen.

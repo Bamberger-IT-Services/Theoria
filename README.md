@@ -1,10 +1,10 @@
-# Helios · 3D-Rundgänge
+# Theoria · 3D-Rundgänge
 
 Eigenständiger Docker-Dienst als Ergänzung der Vermarktung, angelehnt an den Helios-Designentwurf v0.11.0. Die zentrale Einbindung in Helios-App und Management Console erfolgt später. Dieses Paket ist das separat betreibbare Zusatzmodul.
 
 ## Auf diesem Mac starten
 
-Doppelklick auf **Start Helios Rundgaenge.command** baut und startet die lokale Docker-Vorschau und öffnet den Browser. **Stop Helios Rundgaenge.command** stoppt nur den Dienst; gespeicherte Rundgänge bleiben erhalten. Docker/Colima muss vorher laufen.
+Doppelklick auf **Start Theoria.command** baut und startet die lokale Docker-Vorschau und öffnet den Browser. **Stop Theoria.command** stoppt nur den Dienst; gespeicherte Rundgänge bleiben erhalten. Docker/Colima muss vorher laufen.
 
 ## Bedienung
 
@@ -58,7 +58,7 @@ Je Bild sind bis zu 24 MB möglich. Bilder werden einzeln hochgeladen und unter 
 
 Mit `BASE_PATH=/rundgang` läuft der Dienst unter `<Adresse>/rundgang` (Standard: leer, Betrieb an der Wurzel). Der Proxy muss den Pfad unverändert weiterreichen. Gespeicherte Daten bleiben pfadneutral, bestehende Projekte laufen weiter.
 
-Ein Workflow baut bei Push auf `develop` und `main` sowie bei Tags `v*` (nicht bei Pull-Requests) das Image und lädt es in die Registry der Organisation hoch (`<Registry>/bamberger-it-services/rundgang`). Im öffentlichen Repository gibt es dafür `.github/workflows/image.yml`: Es baut bei Tags `v*` und Push auf `main` das Image nach `ghcr.io/<Besitzer>/theoria` (Tags `<x.y.z>`, `latest`, `main`), ohne Anmeldung ziehbar, sobald das Paket auf „öffentlich“ steht. Tags: `develop-<sha12>` und `develop`, `main-<sha12>` und `main`, bei `v1.2.3` die Tags `1.2.3` und `latest`. Das Image läuft als Benutzer `node`, speichert nach `/data` (Volume) und prüft `${BASE_PATH}/health`.
+Ein Workflow baut bei Push auf `develop` und `main` sowie bei Tags `v*` (nicht bei Pull-Requests) das Image und lädt es in die Registry der Organisation hoch (`<Registry>/bamberger-it-services/theoria`). Im öffentlichen Repository gibt es dafür `.github/workflows/image.yml`: Es baut bei Tags `v*` und Push auf `main` das Image nach `ghcr.io/<Besitzer>/theoria` (Tags `<x.y.z>`, `latest`, `main`), ohne Anmeldung ziehbar, sobald das Paket auf „öffentlich“ steht. Tags: `develop-<sha12>` und `develop`, `main-<sha12>` und `main`, bei `v1.2.3` die Tags `1.2.3` und `latest`. Das Image läuft als Benutzer `node`, speichert nach `/data` (Volume) und prüft `${BASE_PATH}/health`.
 
 Helios zieht das Image mit festem Tag und setzt `BASE_PATH=/rundgang`, `SECRET_KEY`, `EDITOR_PASSWORD`, `TRUST_PROXY=1`, `HELIOS_ORIGIN`, `ADMIN_ORIGIN`, `PUBLIC_ORIGIN` und das Volume `/data`. Einzelheiten: `integration/HELIOS.md`, `docs/anleitungen/10-helios-integration.md`. Für den Workflow nötig: Repository-Variable `REGISTRY_BENUTZER`, Repository-Secret `REGISTRY_TOKEN` (Recht `write:package`), optional `REGISTRY` und `REGISTRY_HTTP=true`.
 
