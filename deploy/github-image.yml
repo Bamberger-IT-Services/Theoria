@@ -41,5 +41,12 @@ jobs:
             TAGS=("$IMAGE:main")
           fi
           ARGS=(); for t in "${TAGS[@]}"; do ARGS+=(-t "$t"); done
-          docker build --pull "${ARGS[@]}" .
+          # Labels wie beim internen Bau: Version aus package.json, Commit und Zeitpunkt.
+          APP_VERSION="$(sed -n 's/^  "version": *"\([^"]*\)".*/\1/p' package.json)"
+          [ -n "$APP_VERSION" ] || { echo "::error::Keine Version in package.json gefunden."; exit 1; }
+          docker build --pull "${ARGS[@]}" \
+            --label "org.opencontainers.image.title=theoria" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.version=$APP_VERSION" \
+            --label "org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" .
           for t in "${TAGS[@]}"; do docker push "$t"; done

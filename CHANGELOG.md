@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.4.3 (04.12.2026)
+
+- **Image:** Das Label `org.opencontainers.image.version` enthält die Versionsnummer aus `package.json` statt `main-<sha12>`; der Commit steht in `org.opencontainers.image.revision`
+
 ## 0.4.2 (04.12.2026)
 
 - **Teilen und exportieren:** Vor dem Veröffentlichen zeigen die Reiter jetzt ihre Inhalte als Vorschau; Link, Code, QR-Code, Paket und Upload sind bis dahin gesperrt
