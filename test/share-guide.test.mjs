@@ -36,3 +36,12 @@ test("share-guide.js wird nur über die Verwaltung ausgeliefert und ist verdraht
   assert.match(await readFile(path.join(root, "server.mjs"), "utf8"), /"share-guide\.js"/);
   assert.match(await readFile(path.join(root, "public/share-ui.js"), "utf8"), /from "\.\/share-guide\.js"/);
 });
+
+test("Teilen-Dialog spricht mit „Sie“ und zeigt vor dem Veröffentlichen eine gesperrte Vorschau", async () => {
+  const read = (name) => readFile(path.join(root, "public", name), "utf8");
+  for (const name of ["share-ui.js", "share-guide.js", "operation.js", "targets-ui.js", "target-tips.js"])
+    assert.doesNotMatch(await read(name), /(?<![\wäöüÄÖÜ.])([Dd]u|[Dd]ein(e|en|em|er)?|[Dd]ich)(?![\wäöüÄÖÜ-])/, name);
+  const ui = await read("share-ui.js");
+  assert.doesNotMatch(ui, /box\.append\(notPublished\(\)\);\s*return box;/, "Reiter dürfen nicht beim Hinweis enden");
+  for (const locked of ["copyLink.disabled = !ready", "copyCode.disabled = !ready", "download.disabled = !ready"]) assert.ok(ui.includes(locked), locked);
+});

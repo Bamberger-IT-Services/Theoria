@@ -27,6 +27,10 @@ const button = (label, iconName, fn, cls = "btn btn-secondary") => {
   b.onclick = fn;
   return b;
 };
+const disabled = (b) => {
+  b.disabled = true;
+  return b;
+};
 let ids = 0;
 const uid = (prefix) => `${prefix}-${++ids}`;
 async function api(path, method = "GET", value) {
@@ -96,8 +100,18 @@ function qrPng(matrix, name) {
   canvas.toBlob((blob) => saveFile(name, blob), "image/png");
 }
 /** Vorschau und Download eines QR-Codes. */
-function qrBlock(url, title, note, fileName) {
+function qrBlock(url, title, note, fileName, ready = true) {
   const box = el("div", null, "share-qr");
+  const text = el("div", null, "share-qr-text");
+  text.append(el("strong", title), el("p", note, "muted"));
+  const actions = el("div", null, "share-row");
+  // Vor dem Veröffentlichen gibt es keine echte Adresse: kein Code, den jemand versehentlich druckt.
+  if (!ready) {
+    actions.append(...["SVG", "PNG"].map((label) => disabled(button(label, "download"))));
+    text.append(actions);
+    box.append(text);
+    return box;
+  }
   const matrix = qrMatrix(url);
   const svg = document.createElementNS(SVG, "svg"),
     path = document.createElementNS(SVG, "path"),
@@ -109,9 +123,6 @@ function qrBlock(url, title, note, fileName) {
   svg.classList.add("share-qr-code");
   path.setAttribute("d", qrPath(matrix));
   svg.append(path);
-  const text = el("div", null, "share-qr-text");
-  text.append(el("strong", title), el("p", note, "muted"));
-  const actions = el("div", null, "share-row");
   actions.append(
     button("SVG", "download", () => saveFile(fileName + ".svg", new Blob([qrSvg(matrix)], { type: "image/svg+xml" }))),
     button("PNG", "download", () => qrPng(matrix, fileName + ".png")),
@@ -204,18 +215,18 @@ function embedDomains() {
 }
 function linkTab(project) {
   const box = el("div", null, "share-tab");
-  if (!project.published) {
-    box.append(notPublished());
-    return box;
-  }
-  const url = publicLink(project.publicId);
+  const ready = !!project.published;
+  if (!ready) box.append(notPublished());
+  const url = publicLink(ready ? project.publicId : "beispiel");
   const status = el("p", null, "share-status");
   status.setAttribute("role", "status");
   const link = el("input", null, "input");
   link.readOnly = true;
   link.value = url;
   const row = el("div", null, "share-row share-row--fill");
-  row.append(link, button("Kopieren", "copy", () => copyText(url, status, "Link kopiert.")));
+  const copyLink = button("Kopieren", "copy", () => copyText(url, status, "Link kopiert."));
+  copyLink.disabled = !ready;
+  row.append(link, copyLink);
   const uses = el("ul", null, "share-uses");
   for (const [title, text] of LINK_USES) {
     const item = el("li");
@@ -223,7 +234,7 @@ function linkTab(project) {
     uses.append(item);
   }
   box.append(uses);
-  const linkField = field("Öffentlicher Link", row, "Live über diesen Dienst. Nach „Veröffentlichung zurücknehmen“ ist der Link sofort gesperrt.");
+  const linkField = field(ready ? "Öffentlicher Link" : "Öffentlicher Link (Beispiel)", row, "Live über diesen Dienst. Nach „Veröffentlichung zurücknehmen“ ist der Link sofort gesperrt.");
   linkField.querySelector("label").htmlFor = link.id = uid("share");
   box.append(linkField);
   if (info && !info.configured && info.separatePorts)
@@ -236,7 +247,7 @@ function linkTab(project) {
   code.setAttribute("aria-label", "Einbettungscode");
   const sizeNote = el("p", null, "field-hint");
   const draw = () => {
-    code.textContent = embedCode(url, project.published.title, size, tap);
+    code.textContent = embedCode(url, project.published?.title ?? project.title, size, tap);
     sizeNote.textContent = EMBED_SIZES[size].note;
   };
   draw();
@@ -252,10 +263,9 @@ function linkTab(project) {
       draw();
     }),
   );
-  controls.append(
-    sizeBox,
-    button("Code kopieren", "code", () => copyText(code.textContent, status, "Einbettungscode kopiert.")),
-  );
+  const copyCode = button("Code kopieren", "code", () => copyText(code.textContent, status, "Einbettungscode kopiert."));
+  copyCode.disabled = !ready;
+  controls.append(sizeBox, copyCode);
   const stepList = el("ol", null, "share-steps");
   for (const text of EMBED_STEPS) stepList.append(el("li", text));
   embed.append(
@@ -270,7 +280,7 @@ function linkTab(project) {
       draw();
     }, "Zeigt ein Vorschaubild mit „Rundgang starten“. So bleibt die Website mit dem Finger scrollbar, statt dass jede Wischbewegung das Panorama dreht."),
   );
-  box.append(embed, embedDomains(), qrBlock(url, "QR-Code", "Für Exposé, Aushang oder Besichtigungstermin.", "qr-" + slugOf(project.title)), status);
+  box.append(embed, embedDomains(), qrBlock(url, "QR-Code", "Für Exposé, Aushang oder Besichtigungstermin.", "qr-" + slugOf(project.title), ready), status);
   return box;
 }
 function notice(text) {
@@ -278,7 +288,7 @@ function notice(text) {
   box.append(icon("alert", 16), el("span", text));
   return box;
 }
-const notPublished = () => notice("Noch nicht veröffentlicht. Link, Einbettung, Paket und Upload gibt es erst nach dem Veröffentlichen.");
+const notPublished = () => notice("Noch nicht veröffentlicht – Link, Paket und Upload sind erst danach verfügbar. Unten sehen Sie, was Sie dann erwartet.");
 
 /* ── Reiter „Paket herunterladen“ ────────────────────────────────────────── */
 const PACKAGES = {
@@ -287,10 +297,8 @@ const PACKAGES = {
 };
 function packageTab(project, { changed, flush }) {
   const box = el("div", null, "share-tab");
-  if (!project.published) {
-    box.append(notPublished());
-    return box;
-  }
+  const ready = !!project.published;
+  if (!ready) box.append(notPublished());
   let type = "zip";
   const settings = () => (project.export ??= { enquiry: "off" });
   const cards = el("div", null, "share-cards");
@@ -312,7 +320,7 @@ function packageTab(project, { changed, flush }) {
     card.append(input, head, el("span", text, "muted"));
     cards.append(card);
   }
-  const enabled = !!project.published.settings?.enquiriesEnabled;
+  const enabled = !!(project.published ?? project).settings?.enquiriesEnabled;
   const select = el("select");
   const canService = !!info?.configured;
   for (const [value, label] of [
@@ -343,7 +351,7 @@ function packageTab(project, { changed, flush }) {
     mailField.hidden = select.value !== "mail" || !enabled;
     download.lastChild.textContent = type === "zip" ? "ZIP herunterladen" : "HTML-Datei herunterladen";
     hint.textContent = !enabled
-      ? "Im veröffentlichten Stand ist das Anfrageformular aus. Das Paket enthält deshalb keins."
+      ? `${ready ? "Im veröffentlichten Stand" : "Im Entwurf"} ist das Anfrageformular aus. Das Paket enthält deshalb keins.`
       : type === "html" && select.value === "service"
         ? "Eine einzelne Datei kann nicht an den Dienst senden: Das Formular fehlt in dieser Fassung."
         : !canService
@@ -380,6 +388,7 @@ function packageTab(project, { changed, flush }) {
       download.disabled = false;
     }
   }, "btn btn-primary");
+  download.disabled = !ready;
   const footer = el("div", null, "share-row share-row--end");
   footer.append(download);
   const guides = el("div", null, "share-row");
@@ -394,7 +403,7 @@ function packageTab(project, { changed, flush }) {
   };
   drawNext();
   box.append(
-    el("p", "Ein Paket ist deine Rundgang-Website als Dateien zum Mitnehmen. Du legst sie selbst auf einen Webserver oder gibst sie offline weiter. Wer nur einen Link braucht, nimmt „Link und Einbetten“.", "muted"),
+    el("p", "Ein Paket ist Ihre Rundgang-Website als Dateien zum Mitnehmen. Sie legen sie selbst auf einen Webserver oder geben sie offline weiter. Wer nur einen Link braucht, nimmt „Link und Einbetten“.", "muted"),
     cards,
     field("Anfrageformular im Export", select),
     mailField,
@@ -609,7 +618,7 @@ function uploadTab(project, { changed, flush, signal, onTargets }) {
     signal.addEventListener("abort", () => clearTimeout(timer));
     draw(null);
     poll();
-    const more = el("p", "Es werden nur geänderte Dateien übertragen. Zugangsdaten verwaltest du zentral unter ", "muted");
+    const more = el("p", "Es werden nur geänderte Dateien übertragen. Zugangsdaten verwalten Sie zentral unter ", "muted");
     const manage = button("Veröffentlichungsziele", null, onTargets, "btn btn-ghost btn-small");
     more.append(manage);
     box.append(fields, line, options, panel, qr, more);

@@ -14,13 +14,13 @@ export function builtInTarget(info) {
 export function emptyUpload(info, hasTargets) {
   const own = {
     helios: {
-      title: "Helios liefert deinen Rundgang aus",
-      text: "Du musst keinen Webserver einrichten. Nach dem Veröffentlichen steht der Link im Reiter „Link und Einbetten“. Nur wenn du zusätzlich eine Kopie auf einem eigenen Webserver brauchst, richtest du hier ein Ziel ein.",
+      title: "Helios liefert Ihren Rundgang aus",
+      text: "Sie müssen keinen Webserver einrichten. Nach dem Veröffentlichen steht der Link im Reiter „Link und Einbetten“. Nur wenn Sie zusätzlich eine Kopie auf einem eigenen Webserver brauchen, richten Sie hier ein Ziel ein.",
       steps: [],
     },
     webserver: {
-      title: "Der Webserver dieser Installation liefert deinen Rundgang aus",
-      text: "Du musst nichts einrichten. Nach dem Veröffentlichen steht der Link im Reiter „Link und Einbetten“. Nur wenn du zusätzlich eine Kopie auf einem anderen Webserver brauchst, richtest du hier ein Ziel ein.",
+      title: "Der Webserver dieser Installation liefert Ihren Rundgang aus",
+      text: "Sie müssen nichts einrichten. Nach dem Veröffentlichen steht der Link im Reiter „Link und Einbetten“. Nur wenn Sie zusätzlich eine Kopie auf einem anderen Webserver brauchen, richten Sie hier ein Ziel ein.",
       steps: [],
     },
   }[info?.operation];
@@ -28,10 +28,10 @@ export function emptyUpload(info, hasTargets) {
   return {
     title: hasTargets ? "Noch kein geprüftes Ziel" : "Noch kein Webserver eingerichtet",
     text: hasTargets
-      ? "Ein Ziel wird erst nach einem erfolgreichen Verbindungstest angeboten. Öffne es unter „Ziel einrichten“ und teste es."
-      : "Mit einem Ziel lädt die Anwendung deinen Rundgang selbst auf deinen Webserver. Du richtest es einmal ein, dann steht es allen Rundgängen zur Verfügung.",
+      ? "Ein Ziel wird erst nach einem erfolgreichen Verbindungstest angeboten. Öffnen Sie es unter „Ziel einrichten“ und testen Sie es."
+      : "Mit einem Ziel lädt die Anwendung Ihren Rundgang selbst auf Ihren Webserver. Sie richten es einmal ein, dann steht es allen Rundgängen zur Verfügung.",
     steps: [
-      "Webspace bei einem Anbieter mieten, falls du noch keinen hast. Er braucht SFTP oder FTPS und HTTPS.",
+      "Webspace bei einem Anbieter mieten, falls Sie noch keinen haben. Er braucht SFTP oder FTPS und HTTPS.",
       "Im Kundenmenü des Anbieters die Zugangsdaten anlegen: Servername, Benutzername, Passwort.",
       "Hier „Ziel einrichten“ wählen, die Angaben eintragen und die Verbindung testen.",
     ],

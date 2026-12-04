@@ -41,7 +41,7 @@ const TYPES = {
 };
 const server = (type) => [
   ["name", "Name", "z. B. Webserver Firma"],
-  ["host", "Host", "ssh.dein-anbieter.de", "Der Servername aus dem Kundenmenü deines Anbieters (Bereich FTP oder SFTP), nur der Name, ohne https:// und ohne Pfad. Muss vom Dienst aus erreichbar sein."],
+  ["host", "Host", "ssh.ihr-anbieter.de", "Der Servername aus dem Kundenmenü Ihres Anbieters (Bereich FTP oder SFTP), nur der Name, ohne https:// und ohne Pfad. Muss vom Dienst aus erreichbar sein."],
   ["port", "Port", type === "FTPS" ? "21" : "22", "Steht beim Anbieter. Üblich: 22 für SFTP, 21 für FTPS."],
   ["user", "Benutzer", "rundgang", "Der Benutzername des FTP- oder SFTP-Zugangs. Er weicht oft vom Login ins Kundenmenü ab."],
   ["dir", "Zielordner auf dem Server", "/htdocs/rundgaenge", "Der Ordner auf dem Webspace, mit / am Anfang, z. B. /htdocs/rundgaenge oder /public_html/rundgaenge. Wenn die Rechte reichen, legt die Anwendung ihn an. Jeder Rundgang bekommt darin einen eigenen Unterordner."],
@@ -124,7 +124,7 @@ export function targetsDialog() {
     actions.append(button("Fertig", null, () => dialog.close(), "btn btn-primary"));
     dialog.append(
       head,
-      el("p", "Gilt für die ganze Anwendung. Zugangsdaten werden verschlüsselt auf diesem Server gespeichert und nie wieder angezeigt. Im Rundgang wählst du nur noch das Ziel und den Unterordner.", "muted"),
+      el("p", "Gilt für die ganze Anwendung. Zugangsdaten werden verschlüsselt auf diesem Server gespeichert und nie wieder angezeigt. Im Rundgang wählen Sie nur noch das Ziel und den Unterordner.", "muted"),
       list,
       add,
       formBox,
@@ -347,7 +347,7 @@ export function targetsDialog() {
         text.append(
           el("strong", changed ? "Fingerabdruck geändert" : "Server zum ersten Mal verbunden"),
           el("span", changed
-            ? " Wurde der Server neu installiert? Sonst ist das ein möglicher Angriff. Der Upload bleibt gesperrt. Nur bestätigen, wenn du den neuen Wert selbst geprüft hast."
+            ? " Wurde der Server neu installiert? Sonst ist das ein möglicher Angriff. Der Upload bleibt gesperrt. Nur bestätigen, wenn Sie den neuen Wert selbst geprüft haben."
             : " Mit dem Hoster oder ssh-keygen abgleichen und bestätigen."),
         );
         const code = el("code", result.fingerprint);

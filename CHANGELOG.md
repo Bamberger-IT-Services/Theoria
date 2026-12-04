@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.4.2 (04.12.2026)
+
+- **Teilen und exportieren:** Vor dem Veröffentlichen zeigen die Reiter jetzt ihre Inhalte als Vorschau; Link, Code, QR-Code, Paket und Upload sind bis dahin gesperrt
+- **Doku-Bilder:** Die Kopfzeile zeigt Theoria
+- **Anrede:** Die Texte im Teilen-Dialog und in den Veröffentlichungszielen verwenden „Sie“
+
 ## 0.4.1 (03.12.2026)
 
 - **Versionen auf GitHub:** Der Export setzt je Version das Tag `v<x.y.z>`, GitHub baut dann die Images `<x.y.z>` und `latest`
