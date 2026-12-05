@@ -47,7 +47,6 @@ export async function createDistribution({
   state,
   commit,
   settings,
-  publicBase = () => null,
   embedOrigins = () => [],
   connect = connectTarget,
   fetcher,
@@ -162,7 +161,6 @@ export async function createDistribution({
       const entries = await packageEntries(project, {
         root,
         images,
-        publicBase: publicBase(),
         embedOrigins: embedOrigins(),
       });
       const place = placeOf(target);
@@ -358,14 +356,6 @@ export async function createDistribution({
       if (wanted !== true || (!manifests[id] && !active)) return null;
       return enqueue(id, "remove");
     },
-    /** Exportierte Pakete dürfen Anfragen senden, wenn ihre Domain eingetragen ist. */
-    corsOrigin(req, publicId) {
-      const origin = req.headers.origin;
-      if (!origin) return null;
-      const project = Object.values(state).find((p) => p.publicId === publicId);
-      if (!project?.published?.settings?.enquiriesEnabled || project.deletedAt || project.export?.enquiry !== "service") return null;
-      return [...embedOrigins(), ...settings.origins()].includes(origin) ? origin : null;
-    },
     /** Läuft nur hinter Anmeldung und CSRF-Prüfung in server.mjs. Löschen geht auch im Papierkorb. */
     async projectRoute(req, res, url, id, parts, { send, readBody, ip }) {
       if (parts[3] === "upload" && req.method === "POST" && parts[4] === "cancel" && !parts[5]) {
@@ -388,7 +378,7 @@ export async function createDistribution({
         const type = url.searchParams.get("type") || "zip";
         if (!["zip", "html"].includes(type)) throw Error("Unbekannte Exportart.");
         if (!project.published) throw conflict("Bitte zuerst veröffentlichen.");
-        const context = { root, images, publicBase: publicBase(), embedOrigins: embedOrigins() };
+        const context = { root, images, embedOrigins: embedOrigins() };
         const name = exportName(project);
         const headers = (mime, ext) => ({
           "Content-Type": mime,

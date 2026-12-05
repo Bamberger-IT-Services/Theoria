@@ -1,4 +1,4 @@
-/* Helios · 3D-Rundgänge – Gestaltung nach dem Designsystem Bamberger IT Services (E-01).
+/* Helios · 3D-Rundgänge – Gestaltung nach dem Helios-Design des Entwurfs (E-06).
    Aufbau: 1 Schrift · 2 Tokens · 3 Grundlagen · 4 Komponenten · 5 Kopfzeile ·
    6 Rundgangübersicht · 7 Editor · 8 Besucheransicht · 9 Hilfe. */
 
@@ -12,20 +12,20 @@
 /* ── 2 · Tokens ─────────────────────────────────────────────────────────────── */
 :root {
   color-scheme: light;
-  --brand-blue: #0e628f;
-  --brand-blue-strong: #0a4a6c;
+  --brand-blue: #2b59c3;
+  --brand-blue-strong: #234aa6;
   --on-brand: #fff;
-  --brand-gold: #bb8c4b;
-  --gold-ink: #85602a;
-  --on-gold: #13212b;
+  --brand-gold: #2b59c3;
+  --gold-ink: #234aa6;
+  --on-gold: #fff;
   --surface: #fff;
-  --surface-alt: #f6f6f6;
-  --ink: #13212b;
-  --ink-muted: #4f5d67;
-  --border: #d9dee2;
-  --border-strong: #8a96a0;
+  --surface-alt: #f3f5f8;
+  --ink: #12233d;
+  --ink-muted: #5b6b84;
+  --border: #dce2ea;
+  --border-strong: #7d8ba1;
   --success: #1f7a4d;
-  --danger: #b3261e;
+  --danger: #b42323;
 
   /* Abgeleitet (Entsprechungen zu „Akzent 100/700/900“ im Prototyp) */
   --accent-100: color-mix(in srgb, var(--brand-blue) 10%, var(--surface));
@@ -34,37 +34,37 @@
   --danger-100: color-mix(in srgb, var(--danger) 9%, var(--surface));
   --hover: color-mix(in srgb, var(--ink) 7%, transparent);
   --active: color-mix(in srgb, var(--ink) 13%, transparent);
-  --material: rgb(12 26 36 / 0.72);
-  --material-strong: rgb(12 26 36 / 0.92);
+  --material: rgb(18 35 61 / 0.72);
+  --material-strong: rgb(18 35 61 / 0.92);
   --material-border: rgb(255 255 255 / 0.16);
-  --backdrop: rgb(12 26 36 / 0.5);
+  --backdrop: rgb(18 35 61 / 0.5);
 
   --font: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
   --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px;
-  --radius-sm: 2px;  /* Buttons, Felder, Tags */
+  --radius-sm: 4px;  /* Buttons, Felder, Tags */
   --radius-md: 4px;  /* Karten, Dialoge */
-  --shadow-md: 0 4px 16px rgb(12 26 36 / 0.14);
-  --shadow-lg: 0 16px 48px rgb(12 26 36 / 0.24);
+  --shadow-md: 0 4px 16px rgb(18 35 61 / 0.14);
+  --shadow-lg: 0 16px 48px rgb(18 35 61 / 0.24);
   --focus: 2px solid var(--brand-blue);
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --brand-blue: #5aa9d6;
-    --brand-blue-strong: #86c2e4;
-    --on-brand: #0c1a24;
-    --brand-gold: #c99a5a;
-    --gold-ink: #d6ad72;
-    --on-gold: #13212b;
-    --surface: #0c1a24;
-    --surface-alt: #13283a;
-    --ink: #eef2f5;
-    --ink-muted: #a9b6c0;
-    --border: #2a3f50;
-    --border-strong: #62798c;
+    --brand-blue: #7fa6ff;
+    --brand-blue-strong: #a9c3ff;
+    --on-brand: #0b1526;
+    --brand-gold: #7fa6ff;
+    --gold-ink: #a9c3ff;
+    --on-gold: #0b1526;
+    --surface: #0f1a2e;
+    --surface-alt: #172641;
+    --ink: #eef2f9;
+    --ink-muted: #a9b6cc;
+    --border: #2b3d5e;
+    --border-strong: #63789e;
     --success: #5cc08a;
     --danger: #f08a80;
     --accent-100: color-mix(in srgb, var(--brand-blue) 16%, var(--surface));
@@ -239,7 +239,7 @@ dialog [hidden] { display: none !important; }
   border-color: rgb(255 255 255 / 0.4);
 }
 .toast button:hover { background: rgb(255 255 255 / 0.12); }
-.toast button:focus-visible { outline-color: #86c2e4; }
+.toast button:focus-visible { outline-color: #7fa6ff; }
 .toast .toast-close { width: 32px; padding: 0; border-color: transparent; }
 @keyframes toast-in { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 @keyframes rise { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
@@ -329,9 +329,6 @@ dialog label.check { display: flex; margin: 0; font-size: 14px; color: var(--ink
 .dialog-section ul, .notice-box ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; }
 .notice-box--list { margin-bottom: var(--space-3); }
 .dialog-error { padding: 10px 12px; color: var(--danger); background: var(--danger-100); font-size: 14px; }
-.enquiry { padding: var(--space-3) 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
-.enquiry h3 { margin: 0 0 2px; }
-.enquiry p { margin: 6px 0 0; }
 
 /* ── 5 · Kopfzeile ──────────────────────────────────────────────────────────── */
 .app-header {
@@ -345,10 +342,10 @@ dialog label.check { display: flex; margin: 0; font-size: 14px; color: var(--ink
   color: var(--ink); text-decoration: none; margin-right: auto;
 }
 .app-brand:hover { color: var(--ink); }
-.app-brand img { display: block; height: 26px; width: auto; }
+.app-brand-mark { width: 20px; height: 20px; border: 1.5px solid var(--brand-blue); display: grid; place-items: center; flex: none; }
+.app-brand-mark::after { content: ""; width: 8px; height: 8px; background: var(--brand-blue); }
 .app-brand-product {
   display: inline-flex; align-items: baseline; gap: 6px;
-  padding-left: var(--space-3); border-left: 1px solid var(--brand-gold);
   font-size: 17px; font-weight: 700; line-height: 22px;
 }
 .app-brand-product span { font-weight: 400; color: var(--ink-muted); }
@@ -362,7 +359,6 @@ body.embedded .app-header { display: none; }
   .app-header .btn-ghost { width: 40px; min-height: 40px; padding: 0; }
 }
 @media (max-width: 420px) {
-  .app-brand img { height: 22px; }
   .app-brand-product { font-size: 15px; }
 }
 
@@ -386,6 +382,17 @@ body.embedded .app-header { display: none; }
   background: var(--surface-alt); border-radius: var(--radius-md);
   animation: rise .35s var(--ease) both;
 }
+/* Passmarken an den Ecken wie im Entwurf */
+.tour-card { position: relative; border-radius: 0; overflow: visible; border: 1px solid var(--border); }
+.tour-card::after { --mark: color-mix(in srgb, var(--ink) 55%, transparent); content: ""; position: absolute; inset: -7px; pointer-events: none;
+  background: linear-gradient(var(--mark), var(--mark)) left 0 top 5px / 11px 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) left 5px top 0 / 1px 11px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) right 0 top 5px / 11px 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) right 5px top 0 / 1px 11px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) left 0 bottom 5px / 11px 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) left 5px bottom 0 / 1px 11px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) right 0 bottom 5px / 11px 1px no-repeat,
+    linear-gradient(var(--mark), var(--mark)) right 5px bottom 0 / 1px 11px no-repeat; }
 .tour-card-media {
   aspect-ratio: 2 / 1; display: grid; place-items: center;
   background: var(--surface-sunken); color: var(--ink-muted);
@@ -500,7 +507,7 @@ dialog label.ai-consent { display: flex; gap: 10px; align-items: flex-start; mar
 .ai-item-actions .btn { min-height: 32px; font-size: 12px; }
 .ai-plan-side { position: sticky; top: 0; display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
 .ai-plan-side .field-hint { margin: 0; }
-.ai-plan { --plan-paper: #fff; --plan-pin: #0e628f; --plan-grey: #5f6b75; position: relative; padding: 0; background: var(--plan-paper); border: 1px solid var(--border); line-height: 0; }
+.ai-plan { --plan-paper: #fff; --plan-pin: #2b59c3; --plan-grey: #5f6b75; position: relative; padding: 0; background: var(--plan-paper); border: 1px solid var(--border); line-height: 0; }
 .ai-plan > img { display: block; width: 100%; }
 .ai-plan-lines, .ai-plan-pins { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .ai-plan-lines line { stroke: var(--plan-pin); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
@@ -795,7 +802,7 @@ body.editor-mode main { max-width: none; margin: 0; padding: 0; }
 .plan-note .icon { margin-top: 2px; }
 .plan-note[data-tone="warn"], .plan-note[data-tone="ai"] { background: var(--accent-100); border-left: 2px solid var(--brand-gold); }
 /* Grundrisse sind helle Bilder: Papier und Punkte bleiben auch im Dunkelmodus hell bzw. markenblau. */
-.ed-plan { --plan-paper: #fff; --plan-pin: #0e628f; --plan-pin-strong: #0a4a6c; }
+.ed-plan { --plan-paper: #fff; --plan-pin: #2b59c3; --plan-pin-strong: #234aa6; }
 .plan-frame { padding: 6px; background: var(--plan-paper); border-radius: var(--radius-sm); }
 .plan-hint { font-size: 11px; color: var(--ink-muted); }
 /* Geschosse: Reiter über dem Grundriss */
@@ -888,7 +895,7 @@ body.editor-mode main { max-width: none; margin: 0; padding: 0; }
   width: 44px; height: 44px; min-height: 44px; max-width: 44px;
   display: grid; place-items: center; padding: 0;
   border-radius: 50%; border: 1px solid rgb(255 255 255 / .65);
-  color: #fff; background: rgb(12 26 36 / .38);
+  color: #fff; background: rgb(18 35 61 / .38);
   opacity: .58; font-size: 1.35rem;
   box-shadow: 0 2px 10px rgb(0 0 0 / .18);
   backdrop-filter: blur(3px);
@@ -900,15 +907,15 @@ body.editor-mode main { max-width: none; margin: 0; padding: 0; }
   content: attr(data-label); position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%);
   max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   padding: 3px 7px; font-size: .7rem; line-height: 1.35;
-  border-radius: var(--radius-sm); background: rgb(12 26 36 / .55); color: #fff;
+  border-radius: var(--radius-sm); background: rgb(18 35 61 / .55); color: #fff;
   opacity: .78; pointer-events: none;
   transition: opacity .18s ease, background-color .18s ease;
 }
-.marker:hover, .marker:focus-visible { opacity: 1; background: rgb(12 26 36 / .88); box-shadow: 0 0 0 4px rgb(255 255 255 / .2), 0 3px 14px rgb(0 0 0 / .25); }
-.marker:hover::after, .marker:focus-visible::after { opacity: 1; background: rgb(12 26 36 / .9); }
+.marker:hover, .marker:focus-visible { opacity: 1; background: rgb(18 35 61 / .88); box-shadow: 0 0 0 4px rgb(255 255 255 / .2), 0 3px 14px rgb(0 0 0 / .25); }
+.marker:hover::after, .marker:focus-visible::after { opacity: 1; background: rgb(18 35 61 / .9); }
 .marker[aria-pressed] { opacity: 1; background: var(--material); cursor: grab; touch-action: none; }
-.marker--selected, .marker--selected:hover { opacity: 1; background: rgb(12 26 36 / .88); box-shadow: 0 0 0 3px var(--brand-gold), 0 3px 14px rgb(0 0 0 / .25); }
-.marker--selected::after { opacity: 1; background: rgb(12 26 36 / .9); }
+.marker--selected, .marker--selected:hover { opacity: 1; background: rgb(18 35 61 / .88); box-shadow: 0 0 0 3px var(--brand-gold), 0 3px 14px rgb(0 0 0 / .25); }
+.marker--selected::after { opacity: 1; background: rgb(18 35 61 / .9); }
 .marker--dragging { cursor: grabbing; transition: none; }
 @media (hover: none) { .marker { opacity: .82; } .marker::after { opacity: 1; } }
 @media (prefers-reduced-transparency: reduce) {
@@ -985,10 +992,10 @@ body.editor-mode main { max-width: none; margin: 0; padding: 0; }
 /* Flächen im Rundgang sind hell und vom Dunkelmodus der Verwaltung unabhängig. */
 .tour-stage {
   color-scheme: light;
-  --surface: #fff; --surface-alt: #f6f6f6; --ink: #13212b; --ink-muted: #4f5d67;
-  --border: #d9dee2; --border-strong: #8a96a0; --danger: #b3261e;
-  --brand-blue: #0e628f; --brand-blue-strong: #0a4a6c; --on-brand: #fff;
-  --accent-100: #e7f0f4; --hover: rgb(19 33 43 / .07); --active: rgb(19 33 43 / .13);
+  --surface: #fff; --surface-alt: #f3f5f8; --ink: #12233d; --ink-muted: #5b6b84;
+  --border: #dce2ea; --border-strong: #7d8ba1; --danger: #b42323;
+  --brand-blue: #2b59c3; --brand-blue-strong: #234aa6; --on-brand: #fff;
+  --accent-100: #e8eefb; --hover: rgb(18 35 61 / .07); --active: rgb(18 35 61 / .13);
   --backdrop: rgb(var(--v-ink) / .5);
   --tour-gap: 22px;
   --tour-safe-top: env(safe-area-inset-top, 0px);
@@ -1130,17 +1137,6 @@ body.tour-mode main { max-width: none; padding: 0; margin: 0; }
 .tour-object-details { font-size: 15px; white-space: pre-line; }
 .tour-object-address { display: flex; gap: 6px; align-items: center; font-size: 14px; color: var(--ink-muted); }
 .tour-stage .tour-object .btn { min-height: 44px; font-size: 15px; white-space: normal; padding-block: 6px; }
-.tour-object-enquiry { align-self: flex-start; text-align: left; }
-.tour-form { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
-.tour-form .input { width: 100%; min-height: 44px; font-size: 16px; }
-.tour-stage .tour-form label { margin: 0; font-size: 12px; color: var(--ink-muted); }
-.tour-stage .tour-form .tour-consent { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; font-size: 12px; line-height: 1.4; cursor: pointer; color: var(--ink); }
-.tour-consent input { flex: none; width: 20px; height: 20px; margin: 0; }
-.tour-form .btn-primary { align-self: flex-start; }
-.tour-form-result:empty { display: none; }
-.tour-form-result { font-size: 13px; color: var(--ink-muted); }
-.tour-form-result[data-state="error"] { color: var(--danger); }
-.tour-form-done { display: flex; gap: 8px; align-items: center; padding: 10px 12px; background: var(--accent-100); color: var(--ink); }
 
 /* Darstellung „Graphit“: Seitenleiste statt Ecken (ab 760 px) */
 .tour-rail, .tour-drawer { display: none; }
@@ -1247,8 +1243,6 @@ body.tour-mode main { max-width: none; padding: 0; margin: 0; }
   .tour-sheet-title { position: relative; display: flex; align-items: center; }
   .tour-sheet-title h2 { flex: 1; min-width: 0; margin: 0; font-family: var(--v-font); font-weight: 600; font-size: 21px; line-height: 1.2; }
   .tour-sheet-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 0 calc(16px + env(safe-area-inset-right, 0px)) 24px calc(16px + env(safe-area-inset-left, 0px)); }
-  .tour-sheet .tour-object-enquiry { align-self: stretch; justify-content: center; }
-  .tour-sheet .tour-form .btn-primary { align-self: stretch; min-height: 48px; }
   .tour-sheet .tour-plan { flex: none; padding: 6px; }
 
   /* Info-Karte unten, über der Leiste; der Mini-Grundriss weicht ihr */
@@ -1314,7 +1308,7 @@ dialog.look-dialog { width: min(940px, calc(100% - 32px)); }
 /* Reste aus dem Ist-Stand */
 @media (prefers-reduced-transparency: reduce) {
   .toast, .marker { backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .toast { background: rgb(12 26 36 / .97); }
+  .toast { background: rgb(18 35 61 / .97); }
 }
 #viewer + .toolbar { margin-top: var(--space-3); }
 input[type="file"] { font: inherit; font-size: 13px; color: var(--ink-muted); max-width: 100%; }

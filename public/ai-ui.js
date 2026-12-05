@@ -174,7 +174,7 @@ export async function aiSettingsDialog(notice, onDone) {
     icon("info", 15),
     element(
       "span",
-      "Bilder verlassen dein Netzwerk nicht, und es fallen keine API-Kosten an. Dafür braucht der Rechner genug Grafikspeicher (für Bildmodelle meist 8–24 GB), eine Auswertung dauert länger, und kleinere Modelle ordnen Grundrisse oft ungenauer zu. Vorschläge deshalb besonders sorgfältig prüfen.",
+      "Bilder verlassen Ihr Netzwerk nicht, und es fallen keine API-Kosten an. Dafür braucht der Rechner genug Grafikspeicher (für Bildmodelle meist 8–24 GB), eine Auswertung dauert länger, und kleinere Modelle ordnen Grundrisse oft ungenauer zu. Vorschläge deshalb besonders sorgfältig prüfen.",
     ),
   );
 
@@ -186,7 +186,7 @@ export async function aiSettingsDialog(notice, onDone) {
   select.id = uid();
   select.setAttribute("aria-label", "KI-Modell");
   const custom = field("Eigene Modellkennung");
-  custom.input.placeholder = "Modellkennung aus deinem API-Zugang";
+  custom.input.placeholder = "Modellkennung aus Ihrem API-Zugang";
   custom.input.spellcheck = false;
   const listNote = element("p", null, "field-hint");
 
@@ -247,7 +247,7 @@ export async function aiSettingsDialog(notice, onDone) {
       option("", "Modell wählen …");
       if (state.models.length) {
         const list = element("optgroup");
-        list.label = isLocal() ? "Auf dem Server installiert" : "Modelle deines Kontos";
+        list.label = isLocal() ? "Auf dem Server installiert" : "Modelle Ihres Kontos";
         for (const m of state.models) option(m.id, m.label === m.id ? m.id : m.label + " · " + m.id, list);
         select.append(list);
       }
@@ -279,13 +279,13 @@ export async function aiSettingsDialog(notice, onDone) {
       return ["check", first + " · " + (n === 1 ? "1 Modell" : n + " Modelle") + " gefunden · geprüft " + clock(state.checkedAt)];
     }
     if (key.input.value.trim() && keyStored())
-      return ["info", "Neuer Schlüssel eingegeben – bitte prüfen, bevor du speicherst."];
+      return ["info", "Neuer Schlüssel eingegeben – bitte prüfen, bevor Sie speichern."];
     if (unchanged()) return ["info", "Gespeichert. Prüfen lädt die aktuelle Modellliste."];
     return [
       "info",
       isLocal()
         ? "Noch nicht geprüft. Nach der Prüfung erscheinen die auf dem Server installierten Modelle."
-        : "Noch nicht geprüft. Nach der Prüfung lädt die Anwendung die Modelle, die dein Konto nutzen darf.",
+        : "Noch nicht geprüft. Nach der Prüfung lädt die Anwendung die Modelle, die Ihr Konto nutzen darf.",
     ];
   }
   function refresh() {
@@ -307,7 +307,7 @@ export async function aiSettingsDialog(notice, onDone) {
     const moved = local && settings.savedKeys.local && !keyStored() && !key.input.value.trim();
     withheld.hidden = !moved;
     withheld.textContent = moved
-      ? "Der gespeicherte Schlüssel gehört zu " + settings.keyBoundUrl + " und wird an diese Adresse nicht mitgeschickt. Trag ihn neu ein, wenn der Server einen verlangt."
+      ? "Der gespeicherte Schlüssel gehört zu " + settings.keyBoundUrl + " und wird an diese Adresse nicht mitgeschickt. Tragen Sie ihn neu ein, wenn der Server einen verlangt."
       : "";
     const ready = listReady();
     step2.no.dataset.state = state.check === "ok" ? "done" : "active";
@@ -318,12 +318,12 @@ export async function aiSettingsDialog(notice, onDone) {
     custom.box.hidden = select.value !== CUSTOM;
     listNote.hidden = !ready;
     if (ready) {
-      const parts = [local ? "Liste der auf dem Server installierten Modelle." : "Liste aus deinem " + provider().name + "-Konto."];
+      const parts = [local ? "Liste der auf dem Server installierten Modelle." : "Liste aus Ihrem " + provider().name + "-Konto."];
       if (state.hidden)
         parts.push((state.hidden === 1 ? "1 Modell" : state.hidden + " Modelle") + " ohne Bildeingabe ausgeblendet.");
       if (state.provider !== "anthropic")
-        parts.push("Ob ein Modell Bilder verarbeitet, sagt die Liste nicht: Wähle ein Modell mit Bildeingabe.");
-      if (local) parts.push("Weitere Modelle installierst du auf dem Server selbst.");
+        parts.push("Ob ein Modell Bilder verarbeitet, sagt die Liste nicht: Wählen Sie ein Modell mit Bildeingabe.");
+      if (local) parts.push("Weitere Modelle installieren Sie auf dem Server selbst.");
       listNote.textContent = parts.join(" ");
     }
     remove.hidden = !(local ? settings.savedKeys.local : settings.savedKeys[state.provider]);
@@ -483,7 +483,7 @@ export function acceptNotes(review, entry) {
     return "Das Geschoss dieses Vorschlags gibt es nicht mehr oder es hat keinen Grundriss: Möglich ist nur Name und Raum.";
   const notes = [];
   if (scene.plan && scene.planSource !== "ai" && item.x !== null)
-    notes.push("Übernehmen ersetzt deine gesetzte Position, dazu Name und Raum.");
+    notes.push("Übernehmen ersetzt Ihre gesetzte Position, dazu Name und Raum.");
   const move = floorMoveText(project, scene, item);
   if (move) notes.push(move);
   if (review.planReplaced(entry))
@@ -620,7 +620,7 @@ export function reviewCard(review, entry, onDecide, onUndo) {
   card.append(element("p", "Begründung: " + item.reason, "ai-item-reason"));
   const notes = entry.decision ? "" : acceptNotes(review, entry);
   if (notes) card.append(element("p", notes, "ai-note"));
-  card.append(element("p", "Schätzung anhand von Bildmerkmalen, keine Vermessung. Vergleiche mit dem Panorama.", "field-hint"));
+  card.append(element("p", "Schätzung anhand von Bildmerkmalen, keine Vermessung. Vergleichen Sie mit dem Panorama.", "field-hint"));
   if (!entry.decision) {
     const actions = element("div", null, "ai-item-actions");
     const nameOnly = button("Nur Name und Raum", () => onDecide(entry, "name"));
@@ -695,11 +695,10 @@ export async function aiAssignmentDialog(project, save, onApply, notice, onPlanR
       (count === 1 ? "1 Panorama" : count + " Panoramen") + ", verkleinert (max. 2048 px)",
       "Interne Kennungen und aktuelle Namen",
       "Namen der angelegten Räume und Geschosse",
-      "Deine Hinweise (optional)",
+      "Ihre Hinweise (optional)",
     ]),
     listCard("Wird nicht übertragen", [
       "Adresse und Objektangaben",
-      "Anfragen von Interessenten",
       "Helios-Kennungen",
     ]),
   );
@@ -730,7 +729,7 @@ export async function aiAssignmentDialog(project, save, onApply, notice, onPlanR
   intro.append(
     element(
       "p",
-      "Die KI vergleicht Fenster, Türen, Küche, Bad und Raumverbindungen mit dem Grundriss und schlägt Raum, Geschoss, Namen und ungefähre Aufnahmeorte vor. Das sind Schätzungen, keine vermessenen Kamerapositionen. Du entscheidest einzeln, was übernommen wird – veröffentlicht wird nichts automatisch.",
+      "Die KI vergleicht Fenster, Türen, Küche, Bad und Raumverbindungen mit dem Grundriss und schlägt Raum, Geschoss, Namen und ungefähre Aufnahmeorte vor. Das sind Schätzungen, keine vermessenen Kamerapositionen. Sie entscheiden einzeln, was übernommen wird – veröffentlicht wird nichts automatisch.",
     ),
     lists,
     task,
@@ -778,7 +777,7 @@ export async function aiAssignmentDialog(project, save, onApply, notice, onPlanR
   busy.append(
     progress,
     bar,
-    element("p", "Noch wurde nichts am Projekt verändert. Schließt du das Fenster, wird die Auswertung abgebrochen.", "field-hint"),
+    element("p", "Noch wurde nichts am Projekt verändert. Schließen Sie das Fenster, wird die Auswertung abgebrochen.", "field-hint"),
     busyActions,
   );
 
@@ -1031,7 +1030,7 @@ export async function aiAssignmentDialog(project, save, onApply, notice, onPlanR
       const open = review.open().length;
       leaveText.textContent =
         (open === 1 ? "1 Vorschlag ist" : open + " Vorschläge sind") +
-        " noch offen. Schließt du jetzt, gehen die offenen Vorschläge verloren. Eine neue Auswertung " +
+        " noch offen. Schließen Sie jetzt, gehen die offenen Vorschläge verloren. Eine neue Auswertung " +
         (settings.provider === "local" ? "dauert erneut." : "kostet erneut.");
       leaveBox.hidden = false;
       stay.focus();

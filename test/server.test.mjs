@@ -37,7 +37,6 @@ test("Veröffentlichung ist getrennt vom Entwurf und widerrufbar", async () => {
       1,
     );
     p.title = "Wohnung";
-    p.settings.enquiriesEnabled = true;
     p.scenes = [
       {
         id: "room",
@@ -66,27 +65,13 @@ test("Veröffentlichung ist getrennt vom Entwurf und widerrufbar", async () => {
       ).status,
       200,
     );
-    const inquiry = {
-      name: "Testperson",
-      email: "test@example.invalid",
-      message: "Synthetische Testanfrage",
-      consent: true,
-    };
-    assert.equal(
-      (
-        await fetch(base + "/api/public/" + p.publicId + "/enquiries", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(inquiry),
-        })
-      ).status,
-      201,
-    );
+    // Die Anfrage-Funktion ist entfallen (#66): Der frühere Weg nimmt nichts mehr an.
+    assert.equal((await fetch(base + "/api/public/" + p.publicId + "/enquiries", { method: "POST", body: "{}" })).status, 405);
     assert.equal((await fetch(base + "/api/projects/" + p.id)).status, 401);
     const privateProject = await (
       await fetch(base + "/api/projects/" + p.id, { headers })
     ).json();
-    assert.equal(privateProject.enquiries.length, 1);
+    assert.equal(privateProject.enquiries, undefined);
     p.title = "Entwurf";
     await fetch(base + "/api/projects/" + p.id, {
       method: "PUT",
@@ -99,11 +84,6 @@ test("Veröffentlichung ist getrennt vom Entwurf und widerrufbar", async () => {
     assert.equal(published.unitId, undefined);
     assert.equal(published.objectId, undefined);
     assert.equal(published.enquiries, undefined);
-    assert.equal(
-      (await (await fetch(base + "/api/projects/" + p.id, { headers })).json())
-        .enquiries.length,
-      1,
-    );
     assert.equal((await fetch(base + "/api/projects/" + p.id, { method: "DELETE" })).status, 401);
     assert.equal((await fetch(base + "/api/projects/" + p.id, { method: "DELETE", headers })).status, 200);
     assert.equal((await fetch(base + "/api/public/" + p.publicId)).status, 404);
@@ -113,7 +93,6 @@ test("Veröffentlichung ist getrennt vom Entwurf und widerrufbar", async () => {
     assert.equal((await fetch(base + "/api/projects/" + p.id + "/restore", { method: "POST", headers })).status, 200);
     const restored = await (await fetch(base + "/api/projects/" + p.id, { headers })).json();
     assert.equal(restored.scenes.length, 1);
-    assert.equal(restored.enquiries.length, 1);
     assert.equal((await fetch(base + "/api/public/" + p.publicId)).status, 404);
     await fetch(base + "/api/projects/" + p.id + "/unpublish", {
       method: "POST",

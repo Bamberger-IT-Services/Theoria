@@ -46,7 +46,7 @@ Helios betreibt den Dienst unter `<Helios-Adresse>/rundgang` (Entscheidung 16.11
 - **Der Proxy leitet den Pfad unverändert weiter** (nichts abschneiden): `/rundgang/…` von Helios geht als `/rundgang/…` an den Dienst (Port 3010, ein Port für alles).
 - Seiten, Skripte und CSS erhalten den Präfix beim Ausliefern; die Skripte lesen ihn aus `<meta name="base-path">`. Weiterleitungen (`/login`, `/`) und das Sitzungs-Cookie (`Path=/rundgang`; hinter Proxy `__Secure-helios_session` statt `__Host-…`) tragen ihn ebenfalls.
 - Gespeicherte Daten bleiben pfadneutral: In `projects.json` und im veröffentlichten Stand stehen weiter `/bilder/<sha256>.jpg`. Der Dienst setzt den Präfix beim Antworten davor und entfernt ihn beim Lesen von Anfragen. Die API liefert und erwartet Bildverweise daher **mit** Präfix (`/rundgang/bilder/…`); bestehende Projekte laufen ohne Migration weiter.
-- `POST /api/projects/:id/publish` liefert `url` mit Präfix (`/rundgang/r/<publicId>`). `PUBLIC_ORIGIN` bleibt ein Ursprung ohne Pfad; der Dienst hängt `BASE_PATH` selbst an (`publicBase` in `GET /api/distribution`, daraus Link, Einbettcode und QR-Code, sowie das Export-Anfrageformular).
+- `POST /api/projects/:id/publish` liefert `url` mit Präfix (`/rundgang/r/<publicId>`). `PUBLIC_ORIGIN` bleibt ein Ursprung ohne Pfad; der Dienst hängt `BASE_PATH` selbst an (`publicBase` in `GET /api/distribution`, daraus Link, Einbettcode und QR-Code).
 - Aufruf aus Helios: `/rundgang/?objectId=…&unitId=…` im eigenen Fenster (ohne `&embed=1`; das bleibt der Einbettung in einen Rahmen vorbehalten).
 
 **Image** (öffentlich: `ghcr.io/<Besitzer>/theoria`, Tags `<x.y.z>`, `latest`, `main`; oder Registry der Organisation): `<Registry>/bamberger-it-services/theoria`

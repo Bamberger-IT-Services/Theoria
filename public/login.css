@@ -1,32 +1,32 @@
 /* Anmeldeseite · Designsystem Bamberger IT Services (Tokens wie in style.css ab Phase 1) */
 :root {
-  --brand-blue: #0e628f;
-  --brand-blue-strong: #0a4a6c;
+  --brand-blue: #2b59c3;
+  --brand-blue-strong: #234aa6;
   --on-brand: #fff;
-  --brand-gold: #bb8c4b;
+  --brand-gold: #2b59c3;
   --surface: #fff;
-  --surface-alt: #f6f6f6;
-  --ink: #13212b;
-  --ink-muted: #4f5d67;
-  --border: #d9dee2;
-  --border-strong: #8a96a0;
-  --danger: #b3261e;
+  --surface-alt: #f3f5f8;
+  --ink: #12233d;
+  --ink-muted: #5b6b84;
+  --border: #dce2ea;
+  --border-strong: #7d8ba1;
+  --danger: #b42323;
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
   --space-6: 24px; --space-8: 32px; --space-12: 48px;
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --brand-blue: #5aa9d6;
-    --brand-blue-strong: #86c2e4;
-    --on-brand: #0c1a24;
-    --brand-gold: #c99a5a;
-    --surface: #0c1a24;
-    --surface-alt: #13283a;
-    --ink: #eef2f5;
-    --ink-muted: #a9b6c0;
-    --border: #2a3f50;
-    --border-strong: #62798c;
+    --brand-blue: #7fa6ff;
+    --brand-blue-strong: #a9c3ff;
+    --on-brand: #0b1526;
+    --brand-gold: #7fa6ff;
+    --surface: #0f1a2e;
+    --surface-alt: #172641;
+    --ink: #eef2f9;
+    --ink-muted: #a9b6cc;
+    --border: #2b3d5e;
+    --border-strong: #63789e;
     --danger: #f08a80;
   }
 }

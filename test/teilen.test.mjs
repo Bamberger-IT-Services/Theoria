@@ -211,16 +211,13 @@ test("Entwurfsfelder: distribution und export speicherbar und geprüft, nie öff
     scenes: [],
     distribution: { targetId: "t1", slug: "eg-links", autoUpdate: true, removeOnUnpublish: false },
     export: { enquiry: "mail", mail: "a@example.test" },
-  };
+  }; // Feld aus älteren Ständen: stört nicht, wird nie öffentlich
   assert.deepEqual(draftPayload(p).distribution, p.distribution);
-  assert.deepEqual(draftPayload(p).export, p.export);
   assert.doesNotThrow(() => validate(p));
   assert.equal(publicView(p).distribution, undefined);
   assert.equal(publicView(p).export, undefined);
   for (const bad of [{ slug: "../x" }, { slug: "A b" }, { autoUpdate: "ja" }, { targetId: 5 }])
     assert.throws(() => validate({ ...p, distribution: bad }), Error, JSON.stringify(bad));
-  for (const bad of [{ enquiry: "fax" }, { mail: "kein-mail" }, { mail: "a@b.test?bcc=x@y.test" }])
-    assert.throws(() => validate({ ...p, export: bad }), Error, JSON.stringify(bad));
   // Ein Vorschaubild im Stand zählt nicht als Änderung.
   const q = { title: "T", settings: {}, scenes: [] };
   q.published = { ...publicSnapshot(q), poster: "/bilder/x.jpg", publishedAt: "2026-11-06T00:00:00.000Z" };
@@ -247,16 +244,14 @@ test("Viewer-Bundle ist vollständig: Jeder Import liegt in der Liste", async ()
   }
 });
 
-test(".htaccess: strenge CSP, Einbetten und Formular nur wie eingestellt", () => {
-  const off = htaccess({ mode: "off" });
+test(".htaccess: strenge CSP, Einbetten nur wie eingestellt", () => {
+  const off = htaccess();
   assert.match(off, /default-src 'self'/);
   assert.match(off, /script-src 'self'/);
   assert.match(off, /connect-src 'self';/);
   assert.match(off, /frame-ancestors 'self'"/);
   assert.doesNotMatch(off, /unsafe/);
-  const on = htaccess({ mode: "service", endpoint: "https://rundgang.example.test/api/public/x/enquiries" }, ["https://www.kunde.test"]);
-  assert.match(on, /connect-src 'self' https:\/\/rundgang\.example\.test;/);
-  assert.match(on, /frame-ancestors 'self' https:\/\/www\.kunde\.test"/);
+  assert.match(htaccess(["https://www.kunde.test"]), /frame-ancestors 'self' https:\/\/www\.kunde\.test"/);
 });
 
 test("ZIP-Schreiber: Einträge, Umlaute, Prüfsummen", async () => {
@@ -277,12 +272,6 @@ test("Export enthält nur den veröffentlichten Stand: keine Entwürfe, Anfragen
     const { project, images } = await s.tour({ export: { enquiry: "mail", mail: "anfragen@kunde.test" }, distribution: { slug: "eg-links" } });
     await addTarget(s, { type: "WebDAV", name: "D", host: "http://127.0.0.1:9", user: "dav-benutzer", secret: SECRET, publicUrl: "https://x.test" });
     await s.ok(`projects/${project.id}`, "PUT", { ...project, enquiries: undefined, export: { enquiry: "mail", mail: "anfragen@kunde.test" }, distribution: { slug: "eg-links" } });
-    const enquiry = await fetch(s.open + `/api/public/${project.publicId}/enquiries`, {
-      method: "POST",
-      body: JSON.stringify({ name: "Anna Anfrage", email: "anna@example.test", message: "Vertrauliche Nachricht", consent: true }),
-    });
-    assert.equal(enquiry.status, 201);
-
     const r = await s.call(`projects/${project.id}/export?type=zip`);
     assert.equal(r.status, 200);
     assert.equal(r.headers.get("content-type"), "application/zip");
@@ -297,7 +286,7 @@ test("Export enthält nur den veröffentlichten Stand: keine Entwürfe, Anfragen
     assert.deepEqual(pictures, [images.a, images.b, images.plan, images.thumb].map((ref) => "bilder/" + path.basename(ref)).sort(), "Vorschaubild ja, Entwurfsbild nein");
 
     const text = [...files.entries()].filter(([n]) => /(tour\.json|index\.html|\.htaccess|LIESMICH\.txt)$/.test(n)).map(([, b]) => b.toString("latin1")).join("\n");
-    for (const forbidden of [project.id, project.publicId, "objekt-intern-7", "einheit-intern-9", "szene-intern-1", "raum-intern-1", "geschoss-intern-1", "hs-intern-1", "Geheimer Entwurfstitel", "Entwurfsraum", "Interne Notiz", "Anna Anfrage", "Vertrauliche Nachricht", "dav-benutzer", SECRET, "20 m²", "planSource"])
+    for (const forbidden of [project.id, project.publicId, "objekt-intern-7", "einheit-intern-9", "szene-intern-1", "raum-intern-1", "geschoss-intern-1", "hs-intern-1", "Geheimer Entwurfstitel", "Entwurfsraum", "Interne Notiz", "anfragen@kunde.test", "enquir", "dav-benutzer", SECRET, "20 m²", "planSource"])
       assert.ok(!text.includes(forbidden), forbidden);
 
     const tour = JSON.parse(files.get("eg-links/tour.json"));
@@ -307,9 +296,8 @@ test("Export enthält nur den veröffentlichten Stand: keine Entwürfe, Anfragen
     assert.equal(tour.scenes[0].hotspots[0].target, tour.scenes[1].id);
     assert.equal(tour.scenes[0].floorId, tour.floors[0].id);
     assert.match(tour.scenes[0].image, /^bilder\/[0-9a-f]{64}\.jpg$/);
-    assert.equal(tour.settings.enquiriesEnabled, false, "E-Mail-Link statt Formular");
-    assert.match(tour.enquiry.mailto, /^mailto:anfragen@kunde\.test\?subject=/);
-    assert.equal(tour.enquiry.endpoint, undefined);
+    assert.equal(tour.settings.enquiriesEnabled, undefined);
+    assert.equal(tour.enquiry, undefined, "Alte Einstellung E-Mail-Link wirkt nicht mehr");
     assert.match(files.get("eg-links/index.html").toString(), /Musterwohnung &lt;\/script&gt; EG/);
     assert.doesNotMatch(files.get("eg-links/style.css").toString(), /url\("\/fonts/);
 
@@ -328,7 +316,7 @@ test("Export enthält nur den veröffentlichten Stand: keine Entwürfe, Anfragen
   }
 });
 
-test("Export: nur hinter Anmeldung, nur veröffentlicht, Formular nach Einstellung", async () => {
+test("Export: nur hinter Anmeldung, nur veröffentlicht, kein Anfrageformular", async () => {
   const s = await setup();
   try {
     const { project } = await s.tour({ export: { enquiry: "service" } });
@@ -337,20 +325,13 @@ test("Export: nur hinter Anmeldung, nur veröffentlicht, Formular nach Einstellu
     assert.equal((await s.call(`projects/${project.id}/export?type=rar`)).status, 400);
     assert.equal((await fetch(s.admin + `/api/projects/${project.id}/export?type=zip`)).status, 401);
     assert.equal((await fetch(s.open + `/api/projects/${project.id}/export?type=zip`)).status, 404);
-    let files = readZip(Buffer.from(await (await s.call(`projects/${project.id}/export`)).arrayBuffer()));
+    const files = readZip(Buffer.from(await (await s.call(`projects/${project.id}/export`)).arrayBuffer()));
     const name = [...files.keys()].find((n) => n.endsWith("/tour.json"));
     const tour = JSON.parse(files.get(name));
-    assert.equal(tour.enquiry.endpoint, `https://rundgang.example.test/api/public/${project.publicId}/enquiries`);
-    assert.equal(tour.settings.enquiriesEnabled, true);
-    assert.match(files.get(name.replace("tour.json", ".htaccess")).toString(), /connect-src 'self' https:\/\/rundgang\.example\.test/);
-    // Einzelne Datei hat keinen Ursprung: kein Formular.
+    assert.equal(tour.enquiry, undefined);
+    assert.match(files.get(name.replace("tour.json", ".htaccess")).toString(), /connect-src 'self';/);
     const single = await (await s.call(`projects/${project.id}/export?type=html`)).text();
     assert.ok(!single.includes("/enquiries"));
-    await s.ok("projects/" + project.id, "PUT", { ...project, enquiries: undefined, export: { enquiry: "off" } });
-    files = readZip(Buffer.from(await (await s.call(`projects/${project.id}/export`)).arrayBuffer()));
-    const off = JSON.parse(files.get(name));
-    assert.equal(off.settings.enquiriesEnabled, false);
-    assert.equal(off.enquiry, undefined);
   } finally {
     await s.stop();
   }
@@ -401,30 +382,22 @@ test("Öffentliche Adresse: PUBLIC_ORIGIN zählt, ohne Angabe wird es ausdrückl
     const { project } = await s.tour({ export: { enquiry: "service" } });
     const files = readZip(Buffer.from(await (await s.call(`projects/${project.id}/export`)).arrayBuffer()));
     const tour = JSON.parse([...files].find(([n]) => n.endsWith("tour.json"))[1]);
-    assert.equal(tour.enquiry, undefined, "Ohne bekannte Adresse kein Formular an den Dienst");
+    assert.equal(tour.enquiry, undefined);
   } finally {
     await s.stop();
   }
 });
 
-test("Anfrage aus einem Paket: CORS nur für eingetragene Domains und bei „An diesen Dienst“", async () => {
+test("Der frühere Anfrage-Weg ist zu: auch für eingetragene Domains keine CORS-Freigabe", async () => {
   const s = await setup();
   try {
     const { project } = await s.tour({ export: { enquiry: "service" } });
     await s.ok("settings/embed", "PUT", { allowedOrigins: ["https://www.kunde.test"] });
     const route = s.open + `/api/public/${project.publicId}/enquiries`;
-    const value = JSON.stringify({ name: "Anna", email: "a@example.test", message: "Hallo", consent: true });
-    const preflight = await fetch(route, { method: "OPTIONS", headers: { Origin: "https://www.kunde.test", "Access-Control-Request-Method": "POST" } });
-    assert.equal(preflight.status, 204);
-    assert.equal(preflight.headers.get("access-control-allow-origin"), "https://www.kunde.test");
-    const sent = await fetch(route, { method: "POST", headers: { Origin: "https://www.kunde.test", "Sec-Fetch-Site": "cross-site", "Content-Type": "application/json" }, body: value });
-    assert.equal(sent.status, 201);
-    assert.equal(sent.headers.get("access-control-allow-origin"), "https://www.kunde.test");
-    const foreign = await fetch(route, { method: "POST", headers: { Origin: "https://boese.test", "Content-Type": "application/json" }, body: value });
-    assert.equal(foreign.status, 403);
-    assert.equal(foreign.headers.get("access-control-allow-origin"), null);
-    await s.ok("projects/" + project.id, "PUT", { ...project, enquiries: undefined, export: { enquiry: "off" } });
-    assert.equal((await fetch(route, { method: "POST", headers: { Origin: "https://www.kunde.test" }, body: value })).status, 403);
+    const sent = await fetch(route, { method: "POST", headers: { Origin: "https://www.kunde.test", "Content-Type": "application/json" }, body: "{}" });
+    assert.equal(sent.status, 403);
+    assert.equal(sent.headers.get("access-control-allow-origin"), null);
+    assert.equal((await fetch(route, { method: "POST", body: "{}" })).status, 405);
   } finally {
     await s.stop();
   }

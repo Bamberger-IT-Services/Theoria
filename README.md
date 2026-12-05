@@ -36,7 +36,7 @@ Ohne `ADMIN_PORT` bleibt es bei einem Port (`PORT`) für alles – für lokale E
 | `EDITOR_PASSWORD` | Passwort der Verwaltung. In Produktion Pflicht (mind. 16 Zeichen). Leer + `NODE_ENV=development` = ohne Anmeldung (nur lokale Vorschau). |
 | `SECRET_KEY` | 32 Byte, base64 (`openssl rand -base64 32`). Verschlüsselt KI-Schlüssel und Zugangsdaten der Veröffentlichungsziele mit AES-256-GCM. In Produktion Pflicht – ohne ihn bricht der Start mit Meldung ab. Getrennt von der Datensicherung aufbewahren. |
 | `TRUST_PROXY` | `1` hinter dem Proxy: `X-Forwarded-For` (letzter Eintrag) für die Fehlversuch-Sperre, Cookie mit `Secure` und `__Host-`-Präfix. |
-| `PUBLIC_ORIGIN`, `ADMIN_ORIGIN` | Erlaubte Ursprünge für schreibende Anfragen (Origin-Prüfung). Ohne Angabe: Abgleich mit dem Host. Der erste Wert von `PUBLIC_ORIGIN` ist die öffentliche Adresse für Link, Einbettungscode, QR-Code und das Anfrageformular im Export. Bei getrennten Hosts also setzen. |
+| `PUBLIC_ORIGIN`, `ADMIN_ORIGIN` | Erlaubte Ursprünge für schreibende Anfragen (Origin-Prüfung). Ohne Angabe: Abgleich mit dem Host. Der erste Wert von `PUBLIC_ORIGIN` ist die öffentliche Adresse für Link, Einbettungscode und QR-Code. Bei getrennten Hosts also setzen. |
 | `EMBED_ORIGINS` | Websites, die Rundgänge per iframe einbetten dürfen (`frame-ancestors`). Dazu kommen die Domains aus den Einstellungen (`DATA_DIR/settings.json`, im Dialog „Teilen und exportieren“). |
 | `HELIOS_ORIGIN` | Einzige Adresse, die die Verwaltung einbetten darf (sonst nur die Verwaltung selbst). |
 | `DOCS_URL` | Optional: Adresse von `docs/` auf Forgejo, nur http(s). Die Hilfe zeigt dann „Auf Forgejo öffnen“. |
@@ -52,7 +52,7 @@ Ohne `ADMIN_PORT` bleibt es bei einem Port (`PORT`) für alles – für lokale E
 
 Für einen vorhandenen nginx-Webserver liegt unter `deploy/nginx-location.conf.example` eine Vorlage für eine eigene HTTPS-Subdomain (ein Port). Der Dienst erwartet Betrieb an der Wurzel einer Subdomain; ein URL-Unterpfad wird nicht unterstützt. Für externen Betrieb niemals die lokale Vorschaukonfiguration verwenden.
 
-Je Bild sind bis zu 24 MB möglich. Bilder werden einzeln hochgeladen und unter `data/images/` abgelegt, Anfragen in `data/enquiries.json`; `data/projects.json` enthält nur Verweise. Ein Speichervorgang überträgt keine Bilder und ist auf 8 MB begrenzt, ein KI-Lauf auf 48 MB. Ältere Datenordner werden beim ersten Start umgezogen, siehe Anleitung 09.
+Je Bild sind bis zu 24 MB möglich. Bilder werden einzeln hochgeladen und unter `data/images/` abgelegt, `data/projects.json` enthält nur Verweise. Ein Speichervorgang überträgt keine Bilder und ist auf 8 MB begrenzt, ein KI-Lauf auf 48 MB. Ältere Datenordner werden beim ersten Start umgezogen, siehe Anleitung 09.
 
 ## Basis-Pfad und Docker-Image (Betrieb in Helios)
 
@@ -68,7 +68,7 @@ Theoria darf jeder kostenlos und unverändert nutzen, privat und geschäftlich. 
 
 ## Aktuelle Grenzen
 
-Noch keine Übernahme der Helios-Benutzerrechte oder Lizenzprüfung. Keine automatische Unkenntlichmachung von Personen und Hausnummern. Panoramen vor Freigabe selbst prüfen. Das freigegebene Anfrageformular speichert Anfragen im Editor. E-Mail-Benachrichtigungen, Logo/Themes und Helios-Konsole sind noch nicht angebunden. Hotspots werden im Inspektor des Editors bearbeitet: Ziel, Rückweg als Schalter, Position per Ziehen im Panorama oder über Felder.
+Noch keine Übernahme der Helios-Benutzerrechte oder Lizenzprüfung. Keine automatische Unkenntlichmachung von Personen und Hausnummern. Panoramen vor Freigabe selbst prüfen. Logo/Themes und Helios-Konsole sind noch nicht angebunden. Hotspots werden im Inspektor des Editors bearbeitet: Ziel, Rückweg als Schalter, Position per Ziehen im Panorama oder über Felder.
 
 ## Entwicklung
 
@@ -85,7 +85,7 @@ Links ein Panorama auswählen und im Grundriss auf seinen Aufnahmeort klicken. N
 
 Unter **KI-Einstellungen** in drei Schritten einrichten: Anbieter (OpenAI, Anthropic, Google Gemini oder ein lokaler Server mit OpenAI-kompatibler Schnittstelle), Schlüssel bzw. Server-Adresse prüfen (`POST /api/ai/check`), Modell aus der Kontoliste oder „Andere Modellkennung“. Der Schlüssel wird serverseitig mit `SECRET_KEY` (AES-256-GCM) verschlüsselt gespeichert und nicht wieder an den Browser ausgegeben. `SECRET_KEY` liegt nicht im Volume; eine Datensicherung allein reicht daher nicht, um die Schlüssel zu lesen. Ohne `SECRET_KEY` (nur Entwicklung) dient wie früher eine Masterdatei im Datenordner. Die spätere Übernahme in Ray bleibt vorbereitetes Folgevorhaben.
 
-**Mit KI zuordnen** zeigt die Aufgabenbeschreibung und eine ausdrückliche Bestätigung der Übertragung. Gesendet werden der verkleinerte Grundriss, die verkleinerten Panoramen, ihre internen Zuordnungskennungen und Raumnamen sowie optionale Hinweise; keine Anfragen, Adresse oder sonstige Projektfelder. Erst nach Bestätigung startet die Anfrage, sie lässt sich abbrechen. Die Ergebnisse erscheinen zur Prüfung mit Begründung und KI-Selbsteinschätzung. Das ist keine kalibrierte Genauigkeitsmessung. Je Vorschlag entscheidet ein Mensch: Übernehmen, Nur Name und Raum oder Ablehnen, in der Liste oder im Grundriss-Prüfmodus. Ein Lauf kennt alle Grundrisse und Räume; ein Geschosswechsel geschieht nur durch Übernehmen. Keine automatische Veröffentlichung oder Änderung von Hotspots.
+**Mit KI zuordnen** zeigt die Aufgabenbeschreibung und eine ausdrückliche Bestätigung der Übertragung. Gesendet werden der verkleinerte Grundriss, die verkleinerten Panoramen, ihre internen Zuordnungskennungen und Raumnamen sowie optionale Hinweise; keine Adresse oder sonstige Projektfelder. Erst nach Bestätigung startet die Anfrage, sie lässt sich abbrechen. Die Ergebnisse erscheinen zur Prüfung mit Begründung und KI-Selbsteinschätzung. Das ist keine kalibrierte Genauigkeitsmessung. Je Vorschlag entscheidet ein Mensch: Übernehmen, Nur Name und Raum oder Ablehnen, in der Liste oder im Grundriss-Prüfmodus. Ein Lauf kennt alle Grundrisse und Räume; ein Geschosswechsel geschieht nur durch Übernehmen. Keine automatische Veröffentlichung oder Änderung von Hotspots.
 
 Die Aufgabenbeschreibung liegt nachvollziehbar in `ai.mjs` und kann vor jedem Lauf im Dialog gelesen werden. Koordinaten beziehen sich auf das gesamte Grundrissbild. Unklare Positionen soll das Modell offen lassen. Bis zu 30 Panoramen pro KI-Lauf, Laufzeitlimit drei Minuten (lokaler Server 280 Sekunden). Tests verwenden ausschließlich simulierte Anbieterantworten; ein echter Qualitätstest benötigt einen gültigen Schlüssel und eine bestätigte Bildübertragung.
 
@@ -114,6 +114,6 @@ Vorschau und öffentliche Rundgänge verwenden eine bildschirmfüllende Panorama
 Mehrere Geschosse erscheinen als Umschalter am Grundriss, kalibrierte Standorte zeigen dort die Blickrichtung. Der Grundriss liegt einklappbar im Bild; die Raumauswahl zeigt Vorschaubilder und
 markiert den aktuellen Standort. Auf schmalen Bildschirmen ist der Grundriss
 zunächst eingeklappt. Zoom, Vollbild (bei Browser-Unterstützung) und Objektinformationen
-sind direkt erreichbar. Anfragen bleiben im Objektinfo-Dialog verfügbar.
+sind direkt erreichbar.
 Mehrere Aufnahmestandorte behalten ihre individuellen Namen; sie werden nicht
 aufgrund unsicherer Namensähnlichkeiten zusammengefasst.

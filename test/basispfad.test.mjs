@@ -76,7 +76,7 @@ test("BASE_PATH: Editor, Bilder und Viewer unter dem Präfix; gespeicherte Daten
     assert.match(editorHtml, /<meta name="base-path" content="\/rundgang">/);
     assert.match(editorHtml, /src="\/rundgang\/app\.js"/);
     assert.match(editorHtml, /href="\/rundgang\/"/);
-    assert.match(editorHtml, /srcset="\/rundgang\/brand\//);
+    assert.match(editorHtml, /href="\/rundgang\/brand\/favicon\.svg"/);
 
     const p = await publishedTour(base, headers);
     // Der Browser bekommt Verweise mit Präfix und schickt sie so zurück.

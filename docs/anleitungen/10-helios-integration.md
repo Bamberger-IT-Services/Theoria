@@ -70,6 +70,6 @@ Seit Version 0.4.0 heißt das Image `theoria` statt `rundgang`. Wer Theoria in H
    docker start NAME-DES-NEUEN-CONTAINERS
    ```
 
-6. Anmelden und prüfen, dass deine Rundgänge da sind. Die Datei `theoria-daten.tgz` enthält deine Daten: sicher aufbewahren oder löschen.
+6. Anmelden und prüfen, dass Ihre Rundgänge da sind. Die Datei `theoria-daten.tgz` enthält Ihre Daten: sicher aufbewahren oder löschen.
 
 Einzelheiten und die Eintragungen für Helios stehen in `integration/HELIOS.md`.

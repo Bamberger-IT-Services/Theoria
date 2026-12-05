@@ -382,7 +382,7 @@ async function home(trash = false, focus) {
   panel.setAttribute("role", "tabpanel");
   panel.setAttribute("aria-labelledby", trash ? "tab-trash" : "tab-tours");
   if (trash)
-    panel.append(el("p", "Gelöschte Rundgänge behalten Bilder und Anfragen. Wiederhergestellte Rundgänge sind zunächst Entwürfe und müssen erneut veröffentlicht werden.", "overview-hint"));
+    panel.append(el("p", "Gelöschte Rundgänge behalten ihre Bilder. Wiederhergestellte Rundgänge sind zunächst Entwürfe und müssen erneut veröffentlicht werden.", "overview-hint"));
   if (error) {
     const p = el("p", "Die Rundgänge konnten nicht geladen werden: " + error.message, "overview-error");
     p.setAttribute("role", "alert");
@@ -393,7 +393,7 @@ async function home(trash = false, focus) {
     empty.append(
       icon("globe", 32),
       el("h2", unitLabel ? "Noch keine Rundgänge für diese Einheit" : "Noch keine Rundgänge"),
-      el("p", "Lade 360°-Aufnahmen und optional einen Grundriss hoch. Den fertigen Rundgang veröffentlichst du als Link oder bindest ihn auf einer Website ein."),
+      el("p", "Laden Sie 360°-Aufnahmen und optional einen Grundriss hoch. Den fertigen Rundgang veröffentlichen Sie als Link oder binden ihn auf einer Website ein."),
       labeledButton("Ersten Rundgang anlegen", "plus", createTour, "btn btn-primary btn-lg"),
     );
     panel.append(empty);
@@ -411,7 +411,7 @@ function deleteTourDialog(p) {
   const dialog = el("dialog"), title = el("h2", "Rundgang in den Papierkorb verschieben?");
   title.id = "delete-tour-title";
   dialog.setAttribute("aria-labelledby", title.id);
-  dialog.append(title, el("p", `„${p.title}“ wird in den Papierkorb verschoben. Bilder und Anfragen bleiben für die Wiederherstellung erhalten.`));
+  dialog.append(title, el("p", `„${p.title}“ wird in den Papierkorb verschoben. Die Bilder bleiben für die Wiederherstellung erhalten.`));
   if (p.published) {
     const box = el("p", null, "notice-box");
     box.append(icon("alert", 16), el("span", "Der öffentliche Link ist danach nicht mehr verfügbar. Nach dem Wiederherstellen muss der Rundgang erneut veröffentlicht werden."));
@@ -708,7 +708,7 @@ function uploadHero() {
   zone.append(
     el("span", "Neuer Rundgang", "kicker"),
     el("strong", "Mit 360°-Aufnahmen beginnen", "upload-hero-title"),
-    el("span", "Ziehe alle Panoramen der Wohnung auf einmal hierher. Jede Datei wird geprüft und als eigener Aufnahmestandort angelegt.", "upload-hero-text"),
+    el("span", "Ziehen Sie alle Panoramen der Wohnung auf einmal hierher. Jede Datei wird geprüft und als eigener Aufnahmestandort angelegt.", "upload-hero-text"),
     cta,
     steps,
     fileInput(importPanoramas, { multiple: true, label: "360°-Bilder auswählen" }),
@@ -720,7 +720,7 @@ function uploadHero() {
 /** Hilfe neben der Upload-Fläche; im leeren Rundgang zusätzlich die Anleitung zum Einstieg. */
 function recordingTips(empty = false) {
   const links = el("div", null, "help-links");
-  links.append(helpLink("aufnahmen", { label: "Aufnahmetipps", anchor: "so-nimmst-du-auf" }));
+  links.append(helpLink("aufnahmen", { label: "Aufnahmetipps", anchor: "so-nehmen-sie-auf" }));
   if (empty) links.append(helpLink("erster-rundgang"));
   return links;
 }
@@ -865,7 +865,7 @@ function listGroups() {
       groups.push({
         title: "Ohne Raum",
         count: countText(loose.length, "Aufnahme", "Aufnahmen"),
-        hint: "Ordne diese Aufnahmen einem Raum zu (Inspektor › Raum). Besucher sehen sie sonst unter „Weitere Ansichten“.",
+        hint: "Ordnen Sie diese Aufnahmen einem Raum zu (Inspektor › Raum). Besucher sehen sie sonst unter „Weitere Ansichten“.",
         scenes: loose,
       });
     for (const r of project.rooms) {
@@ -909,7 +909,7 @@ function selectScene(id) {
 /* ── Panorama ─────────────────────────────────────────────────────────────── */
 function setTool(next) {
   if (next === "nav" && project.scenes.length < 2) {
-    notice("Für einen Übergang brauchst du mindestens zwei Standorte.");
+    notice("Für einen Übergang brauchen Sie mindestens zwei Standorte.");
     return;
   }
   placing = placing === next ? false : next;
@@ -935,15 +935,15 @@ function renderTools() {
       const text = el("span"),
         use = button("Diese Stelle verwenden", useCalibrationView, "ed-banner-primary");
       use.type = "button";
-      text.append(el("strong", "Schritt 1 von 2 · Ausrichtung kalibrieren"), el("small", "Drehe das Panorama, bis eine markante Stelle – etwa eine Fensterkante oder ein Türrahmen – genau unter dem Fadenkreuz liegt."));
+      text.append(el("strong", "Schritt 1 von 2 · Ausrichtung kalibrieren"), el("small", "Drehen Sie das Panorama, bis eine markante Stelle – etwa eine Fensterkante oder ein Türrahmen – genau unter dem Fadenkreuz liegt."));
       ed.banner.append(text, cancel, use);
-    } else ed.banner.append(icon("map", 16), el("span", "Schritt 2 von 2: Klicke jetzt im Grundriss auf dieselbe Stelle."), cancel);
+    } else ed.banner.append(icon("map", 16), el("span", "Schritt 2 von 2: Klicken Sie jetzt im Grundriss auf dieselbe Stelle."), cancel);
     return;
   }
   if (!placing) return;
   const cancel = button("Abbrechen · Esc", () => setTool(placing));
   cancel.type = "button";
-  const text = el("span", placing === "nav" ? "Klicke auf die Stelle, an der es weitergeht – etwa eine Tür." : "Klicke auf die Stelle für den Info-Punkt.");
+  const text = el("span", placing === "nav" ? "Klicken Sie auf die Stelle, an der es weitergeht – etwa eine Tür." : "Klicken Sie auf die Stelle für den Info-Punkt.");
   text.append(el("small", "Mit der Tastatur: Pfeiltasten drehen, Enter setzt in die Bildmitte."));
   ed.banner.append(icon("crosshair", 16), text, cancel);
 }
@@ -1016,7 +1016,7 @@ function startCalibration() {
   const s = currentScene();
   if (calibrating) return cancelCalibration();
   if (!s?.plan) {
-    notice("Platziere den Standort zuerst im Grundriss, dann lässt sich die Ausrichtung kalibrieren.");
+    notice("Platzieren Sie den Standort zuerst im Grundriss, dann lässt sich die Ausrichtung kalibrieren.");
     return;
   }
   placing = false;
@@ -1092,7 +1092,7 @@ function renderPano() {
     cta.append(icon("upload", 16), "360°-Bild auswählen");
     zone.append(
       el("strong", "Panorama für diesen Standort", "upload-hero-title"),
-      el("span", "Klicken oder ein Bild hierher ziehen. Danach kannst du Hotspots setzen.", "upload-hero-text"),
+      el("span", "Klicken oder ein Bild hierher ziehen. Danach können Sie Hotspots setzen.", "upload-hero-text"),
       cta,
       fileInput((files) => replacePanorama(s, files), { label: "360°-Bild für diesen Standort auswählen" }),
     );
@@ -1149,7 +1149,7 @@ function fillOrigin(host, s) {
     ? { icon: "circle-dashed", text: "Noch nicht positioniert" }
     : s.planSource === "ai"
       ? { icon: "sparkles", text: "KI-Schätzung · noch nicht bestätigt" }
-      : { icon: "user-check", text: "Von dir gesetzt" };
+      : { icon: "user-check", text: "Von Ihnen gesetzt" };
   const line = el("div", null, "origin-state");
   line.append(icon(state.icon, 15), state.text);
   host.replaceChildren(el("div", "Position im Grundriss", "meta-label"), line);
@@ -1268,7 +1268,7 @@ function hotspotList(s) {
   head.append(el("span", "Hotspots in diesem Panorama", "kicker"), el("span", String(s.hotspots.length), "tag tag-neutral"));
   card.append(head);
   if (!s.hotspots.length)
-    card.append(el("p", s.image ? "Noch keine Hotspots. Wähle im Panorama „Übergang setzen“ und klicke auf eine Tür oder einen Durchgang." : "Hotspots setzt du, sobald der Standort ein Panorama hat.", "muted"));
+    card.append(el("p", s.image ? "Noch keine Hotspots. Wählen Sie im Panorama „Übergang setzen“ und klicken Sie auf eine Tür oder einen Durchgang." : "Hotspots setzen Sie, sobald der Standort ein Panorama hat.", "muted"));
   else {
     const list = el("ul", null, "hotspot-list");
     list.setAttribute("aria-label", "Hotspots");
@@ -1329,7 +1329,7 @@ function setHotspotType(s, h, type) {
   if (type === "nav") {
     const target = nearestTarget(project, s.id);
     if (!target) {
-      notice("Für einen Übergang brauchst du mindestens zwei Standorte.");
+      notice("Für einen Übergang brauchen Sie mindestens zwei Standorte.");
       renderInspector();
       return;
     }
@@ -1664,11 +1664,11 @@ function refreshPlanInfo() {
   if (ed.origin && s) fillOrigin(ed.origin, s);
   if (!ed.planNote) return;
   const note = ed.planNote;
-  let text = "Wähle eine Aufnahme aus.",
+  let text = "Wählen Sie eine Aufnahme aus.",
     iconName = "info";
   note.dataset.tone = "info";
   if (calibrating?.step === 2) {
-    text = "Schritt 2 von 2: Klicke im Grundriss auf die Stelle, die im Panorama unter dem Fadenkreuz lag.";
+    text = "Schritt 2 von 2: Klicken Sie im Grundriss auf die Stelle, die im Panorama unter dem Fadenkreuz lag.";
     iconName = "crosshair";
     note.dataset.tone = "warn";
   } else if (s?.plan && !onFloor(s)) {
@@ -1677,11 +1677,11 @@ function refreshPlanInfo() {
     iconName = "crosshair";
     note.dataset.tone = "warn";
   } else if (s && !s.plan) {
-    text = `„${s.name}“ ist noch nicht im Grundriss. Klicke auf die Stelle, an der die Aufnahme entstanden ist, oder setze den Punkt in die Mitte und verschiebe ihn mit den Pfeiltasten.`;
+    text = `„${s.name}“ ist noch nicht im Grundriss. Klicken Sie auf die Stelle, an der die Aufnahme entstanden ist, oder setzen Sie den Punkt in die Mitte und verschieben Sie ihn mit den Pfeiltasten.`;
     iconName = "crosshair";
     note.dataset.tone = "warn";
   } else if (s?.planSource === "ai") {
-    text = `Position ${sceneNumber(s)} ist eine KI-Schätzung. Prüfe sie im Panorama, verschiebe den Punkt oder bestätige ihn.`;
+    text = `Position ${sceneNumber(s)} ist eine KI-Schätzung. Prüfen Sie sie im Panorama, verschieben Sie den Punkt oder bestätigen Sie ihn.`;
     iconName = "sparkles";
     note.dataset.tone = "ai";
   } else if (s) {
@@ -1800,7 +1800,7 @@ function endPlanReview() {
   renderReviewBar();
   renderInspector();
   renderPlan();
-  const text = `KI-Prüfung beendet${applied ? " · " + countText(applied, "Vorschlag", "Vorschläge") + " übernommen, Positionen bleiben KI-Schätzungen, bis du sie bestätigst" : ""}.`;
+  const text = `KI-Prüfung beendet${applied ? " · " + countText(applied, "Vorschlag", "Vorschläge") + " übernommen, Positionen bleiben KI-Schätzungen, bis Sie sie bestätigen" : ""}.`;
   if (applied) undoable(text, () => review.undoAll());
   else notice(text);
 }
@@ -1981,7 +1981,7 @@ function renderPlan() {
     legend = el("div", null, "plan-legend"),
     set = el("span"),
     estimate = el("span");
-  set.append(el("i", null, "legend-pin"), "Von dir gesetzt");
+  set.append(el("i", null, "legend-pin"), "Von Ihnen gesetzt");
   estimate.append(el("i", null, "legend-pin legend-pin--ai"), "KI-Schätzung");
   legend.append(set, estimate);
   if (kiReview) {
@@ -2104,7 +2104,6 @@ function openMenu() {
     ["house", "Objektangaben & Freigaben", objectDialog],
     ["pencil", "Räume verwalten", () => roomsDialog()],
     ["palette", "Darstellung für Besucher", appearance],
-    ["message", `Anfragen (${project.enquiries?.length || 0})`, enquiriesDialog],
     ["send", "Teilen und exportieren", () => share()],
     ["copy", "Öffentlichen Link kopieren", copyPublicLink, !project.published],
     ["external", "Öffentlichen Rundgang öffnen", () => window.open(publicUrl(), "_blank", "noopener"), !project.published],
@@ -2332,7 +2331,7 @@ async function publishDialog() {
 }
 async function unpublishDialog() {
   const { dialog, actions, show } = openDialog("Veröffentlichung zurücknehmen?");
-  dialog.append(el("p", "Der öffentliche Link zeigt danach nur noch einen Hinweis. Eingebettete Rundgänge auf Websites verschwinden ebenfalls. Der Entwurf bleibt erhalten; du kannst jederzeit erneut veröffentlichen."));
+  dialog.append(el("p", "Der öffentliche Link zeigt danach nur noch einen Hinweis. Eingebettete Rundgänge auf Websites verschwinden ebenfalls. Der Entwurf bleibt erhalten; Sie können jederzeit erneut veröffentlichen."));
   const copy = await unpublishTarget(project);
   if (copy) dialog.append(copy.node);
   const cancel = button("Abbrechen", () => dialog.close(), "btn btn-secondary");
@@ -2379,7 +2378,6 @@ function objectDialog() {
     ["showDetails", "Miete und Fläche zeigen"],
     ["showAddress", "Adresse zeigen"],
     ["showFloorplan", "Grundriss zeigen"],
-    ["enquiriesEnabled", "Anfrageformular aktiv"],
   ])
     checkField(checks, label, project.settings[key], (value) => {
       project.settings[key] = value;
@@ -2478,7 +2476,7 @@ function roomsDialog(focusRoom) {
   }, "btn btn-secondary");
   fill();
   dialog.append(
-    el("p", "Ein Raum fasst mehrere Aufnahmestandorte zusammen. Räume legst du selbst an oder übernimmst sie aus einem KI-Vorschlag. Ohne Raum bleibt ein Standort trotzdem im Rundgang."),
+    el("p", "Ein Raum fasst mehrere Aufnahmestandorte zusammen. Räume legen Sie selbst an oder übernehmen sie aus einem KI-Vorschlag. Ohne Raum bleibt ein Standort trotzdem im Rundgang."),
     rows,
     message,
     add,
@@ -2492,20 +2490,6 @@ function roomsDialog(focusRoom) {
   });
   show(focusRoom ? document.getElementById("room-" + focusRoom) : done);
   if (focusRoom) document.getElementById("room-" + focusRoom)?.select();
-}
-function enquiriesDialog() {
-  const { dialog, actions, show } = openDialog("Anfragen", "dialog-wide");
-  const list = project.enquiries || [];
-  if (!list.length) dialog.append(el("p", "Noch keine Anfragen. Sie erscheinen hier, sobald jemand das Formular im öffentlichen Rundgang absendet.", "muted"));
-  for (const q of list) {
-    const item = el("article", null, "enquiry");
-    item.append(el("h3", q.name), el("p", q.email), el("p", q.message), el("p", new Date(q.createdAt).toLocaleString("de-DE"), "muted"));
-    dialog.append(item);
-  }
-  const done = button("Schließen", () => dialog.close(), "btn btn-primary");
-  done.type = "button";
-  actions.append(done);
-  show(done);
 }
 // Esc bricht zuerst das Offene ab: Menü, Liste, Platzieren, dann die Hotspot-Bearbeitung.
 document.addEventListener("keydown", (e) => {

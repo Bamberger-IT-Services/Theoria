@@ -11,7 +11,7 @@ zuletzt-geprüft: 2026-11-06
 
 Wofür: Vom leeren Projekt zum veröffentlichten Rundgang.
 
-## Das brauchst du
+## Das brauchen Sie
 
 - Die Panoramen (siehe [Aufnahmen vorbereiten](01-aufnahmen.md))
 - Je Geschoss einen Grundriss
@@ -21,7 +21,7 @@ Wofür: Vom leeren Projekt zum veröffentlichten Rundgang.
 
 ### 1. Rundgang anlegen
 
-In der Übersicht **„Rundgang anlegen“** wählen. Den Namen änderst du direkt im Titel oben im Editor oder im Menü **„…“** unter **„Objektangaben & Freigaben“**. Dort stehen auch Helios-IDs, Miete und Fläche, Adresse und die Freigaben.
+In der Übersicht **„Rundgang anlegen“** wählen. Den Namen ändern Sie direkt im Titel oben im Editor oder im Menü **„…“** unter **„Objektangaben & Freigaben“**. Dort stehen auch Helios-IDs, Miete und Fläche, Adresse und die Freigaben.
 
 ![Rundgangübersicht](../bilder/screens/01-uebersicht.jpg)
 
@@ -29,13 +29,13 @@ In der Übersicht **„Rundgang anlegen“** wählen. Den Namen änderst du dire
 
 Im leeren Rundgang ist die ganze große Fläche das Klickziel; später die Fläche **„360°-Bilder hochladen“** links. Klicken oder Dateien darauf ziehen. Für jedes Bild entsteht ein Aufnahmestandort. Die Liste zeigt je Datei „Wird geprüft“, „Übernommen“ oder „Abgelehnt“ mit Grund und oben die Zusammenfassung; **„Ausblenden“** räumt sie weg. **„Aufnahmetipps“** direkt darunter öffnet [Aufnahmen vorbereiten](01-aufnahmen.md) in der Hilfe.
 
-Ein Panorama tauschst du im Inspektor mit **„Panorama ersetzen“** aus. **„Standort ohne Bild anlegen“** legt einen Standort an, dessen Bild du später nachreichst.
+Ein Panorama tauschen Sie im Inspektor mit **„Panorama ersetzen“** aus. **„Standort ohne Bild anlegen“** legt einen Standort an, dessen Bild Sie später nachreichen.
 
 ![Editor mit Aufnahmen und Panorama](../bilder/screens/02-editor.jpg)
 
 ### 3. Räume anlegen und zuordnen
 
-Mehrere Aufnahmen können im selben Raum liegen. Im Inspektor unter **Raum** einen Raum wählen oder **„＋ Neuen Raum anlegen …“**. Über **„Räume verwalten“** (im Inspektor, unter der Liste und im Menü **„…“**) benennst du Räume um und trägst die Fläche ein. Die Fläche bleibt intern, Besucher sehen sie nicht.
+Mehrere Aufnahmen können im selben Raum liegen. Im Inspektor unter **Raum** einen Raum wählen oder **„＋ Neuen Raum anlegen …“**. Über **„Räume verwalten“** (im Inspektor, unter der Liste und im Menü **„…“**) benennen Sie Räume um und tragen die Fläche ein. Die Fläche bleibt intern, Besucher sehen sie nicht.
 
 Sobald es Räume gibt, gruppiert die Liste danach; Aufnahmen ohne Raum stehen oben unter **„Ohne Raum“**. Besucher sehen sie unter **„Weitere Ansichten“**. Gibt es keine Räume, bleibt die Liste flach, Standorte ohne Position stehen dann unter **„Nicht im Grundriss“**.
 
@@ -45,7 +45,7 @@ Löschen entfernt nur die Gruppe, die Standorte bleiben erhalten. Direkt danach 
 
 ### 4. Grundriss hochladen und Geschosse anlegen
 
-Im Bereich **Grundriss** den Plan hochladen; **„Ersetzen“** tauscht ihn aus. Der erste Plan wird zum **Erdgeschoss**. Weitere Etagen legst du mit **„＋ Geschoss“** an, jede bekommt einen eigenen Reiter und Plan. Das Stift-Symbol öffnet Name und Kürzel; Besucher sehen das Kürzel im Umschalter.
+Im Bereich **Grundriss** den Plan hochladen; **„Ersetzen“** tauscht ihn aus. Der erste Plan wird zum **Erdgeschoss**. Weitere Etagen legen Sie mit **„＋ Geschoss“** an, jede bekommt einen eigenen Reiter und Plan. Das Stift-Symbol öffnet Name und Kürzel; Besucher sehen das Kürzel im Umschalter.
 
 **„Geschoss löschen“** entfernt Plan und Positionen dieses Geschosses, die Standorte stehen danach wieder unter „Nicht im Grundriss“. **„Rückgängig“** in der Meldung holt beides zurück. Das letzte Geschoss lässt sich nicht löschen.
 
@@ -53,23 +53,23 @@ Im Bereich **Grundriss** den Plan hochladen; **„Ersetzen“** tauscht ihn aus.
 
 Standort in der Liste wählen, dann in den Grundriss klicken oder **„In die Mitte setzen“** wählen. Der Hinweis über dem Plan sagt, was gerade möglich ist. Punkte lassen sich ziehen oder fokussiert mit den Pfeiltasten verschieben: 0,5 % je Druck, mit Umschalt 2 %. Jede Änderung zeigt unten **„Rückgängig“**; schnell aufeinanderfolgende Schritte nimmt es gemeinsam zurück.
 
-Ein Grundriss zeigt nur die Punkte seines Geschosses. Wählst du einen Standort, springt der Reiter in sein Geschoss. Klickst du im Plan eines anderen Geschosses, zieht der Standort dorthin um; der Hinweis über dem Plan sagt das vorher.
+Ein Grundriss zeigt nur die Punkte seines Geschosses. Wählen Sie einen Standort, springt der Reiter in sein Geschoss. Klicken Sie im Plan eines anderen Geschosses, zieht der Standort dorthin um; der Hinweis über dem Plan sagt das vorher.
 
-Gestrichelte Punkte sind KI-Schätzungen. Prüfe sie im Panorama und wähle **„Position bestätigen“** oder verschiebe den Punkt. Die Herkunft steht im Inspektor unter **Position im Grundriss**.
+Gestrichelte Punkte sind KI-Schätzungen. Prüfen Sie sie im Panorama und wählen Sie **„Position bestätigen“** oder verschieben Sie den Punkt. Die Herkunft steht im Inspektor unter **Position im Grundriss**.
 
 ### 6. Standorte verbinden
 
-In der Werkzeugleiste **„Übergang setzen“**, dann ins Panorama an die Stelle klicken, wo es weitergeht (z. B. eine Tür). Mit der Tastatur drehst du das Panorama mit den Pfeiltasten, **Enter** setzt in die Bildmitte. **Esc** bricht ab. Das Ziel ist mit dem nächstgelegenen, noch nicht verbundenen Standort vorbelegt. Im Inspektor prüfst du Ziel und Beschriftung und schaltest **Rückweg** ein: Das legt im Ziel einen Übergang zurück an, in dessen Startblickrichtung. Ausschalten entfernt ihn wieder, und **„Rückgängig“** holt ihn zurück. Gibt es dort schon einen selbst gesetzten Übergang zurück, wird er nur verknüpft; Ausschalten löst dann die Verknüpfung und löscht nichts.
+In der Werkzeugleiste **„Übergang setzen“**, dann ins Panorama an die Stelle klicken, wo es weitergeht (z. B. eine Tür). Mit der Tastatur drehen Sie das Panorama mit den Pfeiltasten, **Enter** setzt in die Bildmitte. **Esc** bricht ab. Das Ziel ist mit dem nächstgelegenen, noch nicht verbundenen Standort vorbelegt. Im Inspektor prüfen Sie Ziel und Beschriftung und schalten **Rückweg** ein: Das legt im Ziel einen Übergang zurück an, in dessen Startblickrichtung. Ausschalten entfernt ihn wieder, und **„Rückgängig“** holt ihn zurück. Gibt es dort schon einen selbst gesetzten Übergang zurück, wird er nur verknüpft; Ausschalten löst dann die Verknüpfung und löscht nichts.
 
-Den Hotspot ziehst du direkt im Panorama an die richtige Stelle; fokussiert gehen auch die Pfeiltasten, die Felder **Horizontal** und **Vertikal** sind für Feinarbeit. **„Info-Punkt“** setzt statt eines Übergangs einen Text. **„Hotspot entfernen“** löscht auch einen automatisch angelegten Rückweg und lässt sich rückgängig machen.
+Den Hotspot ziehen Sie direkt im Panorama an die richtige Stelle; fokussiert gehen auch die Pfeiltasten, die Felder **Horizontal** und **Vertikal** sind für Feinarbeit. **„Info-Punkt“** setzt statt eines Übergangs einen Text. **„Hotspot entfernen“** löscht auch einen automatisch angelegten Rückweg und lässt sich rückgängig machen.
 
 ![Ausgewählter Übergang mit Inspektor](../bilder/screens/04-hotspot.jpg)
 
 ### 7. Startblick und Blickrichtung
 
-**„Als Startblick“** speichert die aktuelle Ansicht; im Inspektor steht daneben, wohin du gerade schaust.
+**„Als Startblick“** speichert die aktuelle Ansicht; im Inspektor steht daneben, wohin Sie gerade schauen.
 
-**„Ausrichtung kalibrieren“** verbindet Panorama und Grundriss, der Standort braucht dafür eine Position: markante Stelle unter das Fadenkreuz drehen, **„Diese Stelle verwenden“**, dann dieselbe Stelle im Grundriss anklicken. **Esc** bricht ab. Das Feld **„Versatz zum Grundriss“** im Inspektor zeigt das Ergebnis; dort justierst du fein, gibst den Wert mit der Tastatur ein oder entfernst ihn, indem du das Feld leerst. Sind alle Aufnahmen eines Geschosses gleich ausgerichtet, genügt eine Kalibrierung: Stift-Symbol am Geschoss, **„Von … übernehmen“**. Sie gilt für alle Standorte ohne eigene Kalibrierung. Erst danach zeigt der Grundriss die Blickrichtung.
+**„Ausrichtung kalibrieren“** verbindet Panorama und Grundriss, der Standort braucht dafür eine Position: markante Stelle unter das Fadenkreuz drehen, **„Diese Stelle verwenden“**, dann dieselbe Stelle im Grundriss anklicken. **Esc** bricht ab. Das Feld **„Versatz zum Grundriss“** im Inspektor zeigt das Ergebnis; dort justieren Sie fein, geben den Wert mit der Tastatur ein oder entfernen ihn, indem Sie das Feld leeren. Sind alle Aufnahmen eines Geschosses gleich ausgerichtet, genügt eine Kalibrierung: Stift-Symbol am Geschoss, **„Von … übernehmen“**. Sie gilt für alle Standorte ohne eigene Kalibrierung. Erst danach zeigt der Grundriss die Blickrichtung.
 
 ![Kalibrierung, Schritt 1](../bilder/screens/07-kalibrierung.jpg)
 
@@ -84,7 +84,6 @@ Den Hotspot ziehst du direkt im Panorama an die richtige Stelle; fokussiert gehe
 ## Ergebnis prüfen
 
 - Status im Kopf: **„Öffentlich · entspricht Entwurf“**
-- Anfragen von Besuchern stehen im Menü **„…“** unter **„Anfragen“**
 - Link auf dem Smartphone öffnen: Grundriss eingeklappt, alle Übergänge erreichbar
 
 ![Besucheransicht Desktop](../bilder/screens/08-besucher-desktop.jpg)

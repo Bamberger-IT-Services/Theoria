@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -37,11 +37,30 @@ test("share-guide.js wird nur über die Verwaltung ausgeliefert und ist verdraht
   assert.match(await readFile(path.join(root, "public/share-ui.js"), "utf8"), /from "\.\/share-guide\.js"/);
 });
 
-test("Teilen-Dialog spricht mit „Sie“ und zeigt vor dem Veröffentlichen eine gesperrte Vorschau", async () => {
+test("Teilen-Dialog zeigt vor dem Veröffentlichen eine gesperrte Vorschau", async () => {
   const read = (name) => readFile(path.join(root, "public", name), "utf8");
-  for (const name of ["share-ui.js", "share-guide.js", "operation.js", "targets-ui.js", "target-tips.js"])
-    assert.doesNotMatch(await read(name), /(?<![\wäöüÄÖÜ.])([Dd]u|[Dd]ein(e|en|em|er)?|[Dd]ich)(?![\wäöüÄÖÜ-])/, name);
   const ui = await read("share-ui.js");
   assert.doesNotMatch(ui, /box\.append\(notPublished\(\)\);\s*return box;/, "Reiter dürfen nicht beim Hinweis enden");
   for (const locked of ["copyLink.disabled = !ready", "copyCode.disabled = !ready", "download.disabled = !ready"]) assert.ok(ui.includes(locked), locked);
+});
+
+// Du-Pronomen, Verbformen auf -st und die Imperative, die in der Oberfläche schon vorkamen.
+const DU = /(?<![\wäöüÄÖÜß.-])([Dd]u|[Dd]ich|Dir|(von|bei|mit|zu|an|nach) dir|[Dd]ein(e|en|em|er|es)?|(deine)-firma|(bist|hast|kannst|musst|willst|darfst|siehst|brauchst|wirst|möchtest)|(Melde|Lade|Ziehe|Ordne|Drehe|Klicke|Platziere|Wähle|Prüfe|Vergleiche|Trag|Warte|Öffne|Gib|Setze)(?! Sie)|(klicke|setze|verschiebe|bestätige)(?! Sie))(?![\wäöüÄÖÜß])/;
+
+test("Oberflächen sprechen mit „Sie“, nirgends mit „du“", async () => {
+  const names = async (dir, pattern) =>
+    (await readdir(path.join(root, dir))).filter((n) => pattern.test(n)).map((n) => path.join(dir, n));
+  const files = [
+    ...(await names("public", /^(?!three\.).*\.(js|html)$/)),
+    ...(await names(".", /\.(mjs|command)$/)),
+    ...(await names("deploy", /./)),
+  ];
+  for (const file of files) {
+    let text = await readFile(path.join(root, file), "utf8");
+    // Der KI-Auftrag richtet sich an das Sprachmodell, nicht an Menschen.
+    if (file === "ai.mjs") text = text.replace(/export const AI_TASK = `[^`]*`/, "");
+    // Kommentare sieht niemand, der die Anwendung bedient.
+    text = text.replace(/(^|\s)(\/\/|#) .*$/gm, "$1");
+    assert.doesNotMatch(text, DU, file);
+  }
 });

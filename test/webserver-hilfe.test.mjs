@@ -22,7 +22,7 @@ test("Hinweise zu Fehlern beim Verbindungstest", () => {
 
 test("Die Anleitung für Einsteiger ist verlinkt und vollständig", async () => {
   const guide = await readFile(path.join(root, "docs/anleitungen/12-webserver-von-null.md"), "utf8");
-  for (const part of ["Welcher Weg passt zu dir?", "Webspace mieten", "Zugangsdaten anlegen", "FileZilla", "Verbindung testen", "Wenn etwas nicht klappt"])
+  for (const part of ["Welcher Weg passt zu Ihnen?", "Webspace mieten", "Zugangsdaten anlegen", "FileZilla", "Verbindung testen", "Wenn etwas nicht klappt"])
     assert.ok(guide.includes(part), "Abschnitt fehlt: " + part);
   for (const file of ["public/share-ui.js", "public/targets-ui.js"])
     assert.match(await readFile(path.join(root, file), "utf8"), /helpLink\("webserver-von-null"/, file);

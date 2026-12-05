@@ -78,19 +78,16 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * Baut die Besucheransicht in `mount`.
  * options: start (Standort-ID), preview (Entwurf statt veröffentlichter Stand,
  * zeigt den Hinweis und nutzt die Freigaben wie veröffentlicht), onExit (zurück
- * zum Editor), onScene(id), enquiry(werte) sendet eine Anfrage; ohne enquiry
- * bleibt das Formular sichtbar, aber ohne Absenden. mailto ersetzt das Formular
- * im Export durch einen E-Mail-Link.
+ * zum Editor), onScene(id).
  * Liefert { dispose, go, view, zoom }.
  */
 export function renderTour(mount, project, options = {}) {
-  const { preview = false, onExit, onScene, enquiry, mailto } = options;
+  const { preview = false, onExit, onScene } = options;
   const p = preview ? draftView(project) : project;
   const scenes = p.scenes || [];
   const floors = p.floors || [];
   const hasPlan = floors.length > 0;
-  const enquiriesOn = !!p.settings?.enquiriesEnabled || !!mailto;
-  const hasInfo = !!(p.details || p.address || enquiriesOn);
+  const hasInfo = !!(p.details || p.address);
   let current = scenes.find((s) => s.id === options.start) || scenes[0];
   let disposed = false;
 
@@ -180,8 +177,7 @@ export function renderTour(mount, project, options = {}) {
   chrome.append(shadeTop, shadeBottom, heading);
 
   const actions = el("div", null, "tour-actions");
-  if (enquiriesOn) actions.append(action("Anfrage", "message", () => openInfoDialog(true), "tour-btn"));
-  if (hasInfo) actions.append(action("Objektinfo", "info", () => openInfoDialog(false), "tour-btn"));
+  if (hasInfo) actions.append(action("Objektinfo", "info", () => openInfoDialog(), "tour-btn"));
   chrome.append(actions);
 
   if (preview) {
@@ -430,7 +426,7 @@ export function renderTour(mount, project, options = {}) {
   }
   railButtons.rooms = action("Räume", "layers", () => setDrawer("rooms"), "tour-rail-btn");
   rail.append(railButtons.rooms);
-  if (hasInfo) rail.append(action("Objekt", "info", () => openInfoDialog(false), "tour-rail-btn"));
+  if (hasInfo) rail.append(action("Objekt", "info", () => openInfoDialog(), "tour-rail-btn"));
   rail.append(el("span", null, "tour-rail-gap"));
   rail.append(iconAction("Vergrößern", "plus", zoomIn, "tour-rail-icon"), iconAction("Verkleinern", "minus", zoomOut, "tour-rail-icon"));
   const railFull = fullscreenControl("tour-rail-icon");
@@ -498,91 +494,13 @@ export function renderTour(mount, project, options = {}) {
       body.append(roomList(() => sheet.close()));
     } else {
       title.textContent = "Objektinfo";
-      body.append(objectInfo(() => sheet.expand()));
+      body.append(objectInfo());
     }
     syncScene();
   });
 
-  /* ── Objektinfo mit Anfrage ───────────────────────────────────────────────── */
-  function enquiryForm() {
-    const form = el("form", null, "tour-form");
-    function entry(label, type, max) {
-      const box = el("div", null, "field"),
-        l = el("label", label),
-        i = el(type === "textarea" ? "textarea" : "input", null, "input");
-      i.id = uid();
-      l.htmlFor = i.id;
-      if (type === "textarea") i.rows = 3;
-      else i.type = type;
-      i.required = true;
-      i.maxLength = max;
-      box.append(l, i);
-      form.append(box);
-      return i;
-    }
-    const name = entry("Name", "text", 150),
-      email = entry("E-Mail", "email", 254),
-      message = entry("Nachricht", "textarea", 5000);
-    name.autocomplete = "name";
-    email.autocomplete = "email";
-    // Falle für Bots (server.mjs verwirft Anfragen mit „website“): für Menschen unsichtbar.
-    const trap = el("div", null, "visually-hidden"),
-      trapLabel = el("label", "Website"),
-      website = el("input");
-    website.id = uid();
-    website.name = "website";
-    website.type = "text";
-    website.tabIndex = -1;
-    website.autocomplete = "off";
-    trapLabel.htmlFor = website.id;
-    trap.setAttribute("aria-hidden", "true");
-    trap.append(trapLabel, website);
-    form.append(trap);
-    const consentLabel = el("label", null, "tour-consent"),
-      consent = el("input");
-    consent.type = "checkbox";
-    consent.required = true;
-    consentLabel.append(
-      consent,
-      el("span", "Ich willige ein, dass Name, E-Mail und Nachricht zur Bearbeitung meiner Anfrage beim Anbieter dieses Rundgangs gespeichert werden."),
-    );
-    const submit = el("button", null, "btn btn-primary");
-    submit.type = "submit";
-    submit.append(icon("send", 16), el("span", "Anfrage senden"));
-    const result = el("p", null, "tour-form-result");
-    result.setAttribute("role", "status");
-    form.append(consentLabel, submit, result);
-    if (!enquiry) {
-      submit.disabled = true;
-      result.textContent = "In der Vorschau werden keine Anfragen gesendet.";
-    }
-    form.onsubmit = async (e) => {
-      e.preventDefault();
-      if (!enquiry) return;
-      submit.disabled = true;
-      result.dataset.state = "";
-      try {
-        await enquiry({
-          name: name.value,
-          email: email.value,
-          message: message.value,
-          consent: consent.checked,
-          website: website.value,
-        });
-        const done = el("p", null, "tour-form-done");
-        done.setAttribute("role", "status");
-        done.append(icon("check", 16), el("span", "Anfrage eingegangen. Vielen Dank."));
-        form.replaceWith(done);
-      } catch (error) {
-        result.dataset.state = "error";
-        result.textContent = error.message;
-      } finally {
-        submit.disabled = false;
-      }
-    };
-    return form;
-  }
-  function objectInfo(afterEnquiry, enquiryOpen = false) {
+  /* ── Objektinfo ───────────────────────────────────────────────────────────── */
+  function objectInfo() {
     const box = el("div", null, "tour-object");
     if (p.details) box.append(el("p", p.details, "tour-object-details"));
     if (p.address) {
@@ -590,26 +508,9 @@ export function renderTour(mount, project, options = {}) {
       address.append(icon("map-pin", 15), el("span", p.address));
       box.append(address);
     }
-    if (!enquiriesOn) return box;
-    if (mailto) {
-      const link = el("a", null, "btn btn-primary tour-object-enquiry");
-      link.href = mailto;
-      link.append(icon("message", 18), el("span", "Interesse an dieser Immobilie? E-Mail schreiben"));
-      box.append(link);
-      return box;
-    }
-    const showForm = () => {
-      const form = enquiryForm();
-      open.replaceWith(form);
-      form.querySelector("input")?.focus({ preventScroll: true });
-      afterEnquiry?.();
-    };
-    const open = action("Interesse an dieser Immobilie? Anfrage senden", "message", showForm, "btn btn-primary tour-object-enquiry");
-    box.append(open);
-    if (enquiryOpen) queueMicrotask(showForm);
     return box;
   }
-  function openInfoDialog(enquiryOpen) {
+  function openInfoDialog() {
     const d = el("dialog", null, "tour-dialog");
     const title = el("h2", p.title);
     title.id = uid();
@@ -618,7 +519,7 @@ export function renderTour(mount, project, options = {}) {
     const text = el("div");
     text.append(el("p", "Objektinformationen", "tour-dialog-kicker"), title);
     head.append(text, iconAction("Schließen", "x", () => d.close(), "tour-close"));
-    d.append(head, objectInfo(null, enquiryOpen));
+    d.append(head, objectInfo());
     d.onclose = () => d.remove();
     // Nur ein Klick, der auf dem Hintergrund beginnt und endet, schließt. Der Innenrand
     // gehört auch zu e.target === d, eine dort endende Textmarkierung beginnt innen.
@@ -915,35 +816,24 @@ function inlineImages(project) {
   for (const f of project.floors || []) take(f, "image");
   return project;
 }
-async function postJson(url, value) {
-  const r = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(value),
-  });
-  const json = await r.json().catch(() => ({}));
-  if (!r.ok) throw Error(json.error || "Anfrage fehlgeschlagen.");
-  return json;
-}
 /** Quelle je nach Seite: Dienst (/r/…), tour.json im Paket oder die einzelne HTML-Datei. */
 async function loadTour() {
   const { tourSrc, tourInline } = document.body.dataset;
   if (tourInline) {
     const project = inlineImages(JSON.parse(document.getElementById(tourInline).textContent));
-    return { project, mailto: project.enquiry?.mailto };
+    return project;
   }
   if (tourSrc) {
     const r = await fetch(tourSrc);
     if (!r.ok) throw Error("Die Datei " + tourSrc + " fehlt im Paket.");
     const project = await r.json();
-    const { endpoint, mailto } = project.enquiry || {};
-    return { project, mailto, enquiry: endpoint ? (value) => postJson(endpoint, value) : undefined };
+    return project;
   }
   const publicId = location.pathname.slice(BASE.length).split("/")[2] || "";
   const path = "public/" + encodeURIComponent(publicId);
   const project = await api(path);
   if (project.poster) project.poster = BASE + "/api/" + path + "/poster";
-  return { project, enquiry: (value) => api(path + "/enquiries", "POST", value) };
+  return project;
 }
 const needsTap = () =>
   new URLSearchParams(location.search).get("embed") === "1" &&
@@ -985,9 +875,9 @@ function tapToStart(app, project, begin) {
 async function start() {
   const app = document.querySelector("#app");
   try {
-    const { project, enquiry, mailto } = await loadTour();
+    const project = await loadTour();
     document.title = project.title + " · 360°-Rundgang";
-    const begin = () => renderTour(app, project, { enquiry, mailto });
+    const begin = () => renderTour(app, project);
     if (needsTap()) tapToStart(app, project, begin);
     else begin();
   } catch (e) {

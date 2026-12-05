@@ -9,9 +9,9 @@ zuletzt-geprüft: 2026-11-06
 
 > **Stand der Bilder:** Abbildungen aus dem Designprototyp, Beispielwerte (Hosts, Schlüssel, Fingerabdrücke) erfunden.
 
-Wofür: Die Anwendung lädt den Rundgang beim Veröffentlichen selbst auf deinen Webserver und entfernt ihn beim Zurücknehmen wieder.
+Wofür: Die Anwendung lädt den Rundgang beim Veröffentlichen selbst auf Ihren Webserver und entfernt ihn beim Zurücknehmen wieder.
 
-## Das brauchst du
+## Das brauchen Sie
 
 - Administratorrechte in der Anwendung
 - `SECRET_KEY` in der Konfiguration: Ohne ihn lassen sich keine Zugangsdaten speichern
@@ -79,7 +79,7 @@ Der Dienst löscht und überschreibt nur, was er selbst an genau diesem Ort abge
 - **Ziel geändert** (Host, Port, Zielordner): Am neuen Ort beginnt alles neu. Am alten Ort löscht der Dienst nichts, dort bleibt die Kopie liegen und muss von Hand entfernt werden.
 - **Unterordner belegt:** Liegen dort noch Dateien eines anderen Rundgangs, stoppt der Upload.
 
-**Zurücknehmen und Papierkorb:** Die Kopie auf dem Webserver bleibt online, außer du setzt im Dialog den Haken **„Auch vom Webserver löschen“**. **„Beim Zurücknehmen vorschlagen, auch vom Webserver zu löschen“** setzt diesen Haken nur vor, im Papierkorb-Dialog ist er immer aus. Wiederherstellen bringt gelöschte Dateien nicht zurück; dafür erneut veröffentlichen und hochladen. Ein laufender Upload endet beim Zurücknehmen in jedem Fall.
+**Zurücknehmen und Papierkorb:** Die Kopie auf dem Webserver bleibt online, außer Sie setzen im Dialog den Haken **„Auch vom Webserver löschen“**. **„Beim Zurücknehmen vorschlagen, auch vom Webserver zu löschen“** setzt diesen Haken nur vor, im Papierkorb-Dialog ist er immer aus. Wiederherstellen bringt gelöschte Dateien nicht zurück; dafür erneut veröffentlichen und hochladen. Ein laufender Upload endet beim Zurücknehmen in jedem Fall.
 
 Wird der Dienst während eines Laufs neu gestartet, steht der Lauf als **abgebrochen** im Protokoll und setzt sich nicht von selbst fort. **„Jetzt hochladen“** holt ihn nach. Scheitert das Löschen oder bricht es ab, sagt der Dialog das, und **„Vom Webserver löschen“** versucht es erneut. Wurden auf dem Webserver Dateien von Hand gelöscht, hilft **„Alle Dateien neu übertragen“**.
 

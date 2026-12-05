@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.5.0 (05.12.2026)
+
+- **Anrede:** Oberfläche, Anleitungen und Installationsskript verwenden durchgehend „Sie“
+- **Design:** Farben, Kopfzeile und Symbol nach dem Helios-Design; Abbildungen der Anleitungen neu erzeugt
+- **Anfragen entfernt:** Die Anfrage-Funktion entfällt vollständig (Knopf und Formular für Besucher, auch in Paketen und als E-Mail-Link, Postfach, Schalter, Export-Auswahl). Gespeicherte Anfragen bleiben in `data/enquiries.json` liegen. Bereits ausgelieferte Pakete zeigen das alte Formular, bis sie neu exportiert oder hochgeladen werden; Absenden geht dort nicht mehr
+
 ## 0.4.3 (04.12.2026)
 
 - **Image:** Das Label `org.opencontainers.image.version` enthält die Versionsnummer aus `package.json` statt `main-<sha12>`; der Commit steht in `org.opencontainers.image.revision`

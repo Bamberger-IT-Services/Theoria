@@ -208,7 +208,7 @@ function embedDomains() {
       save.disabled = false;
     }
   });
-  box.append(field("Eine Adresse je Zeile, ohne Pfad", list, "Gilt für alle Rundgänge. Nur diese Websites dürfen den Rundgang im Rahmen zeigen und Anfragen aus exportierten Paketen senden."));
+  box.append(field("Eine Adresse je Zeile, ohne Pfad", list, "Gilt für alle Rundgänge. Nur diese Websites dürfen den Rundgang im Rahmen zeigen."));
   if (info?.embed.fixedOrigins.length) box.append(el("p", "Zusätzlich aus der Server-Konfiguration: " + info.embed.fixedOrigins.join(", "), "muted"));
   box.append(save, error, status);
   return box;
@@ -295,12 +295,11 @@ const PACKAGES = {
   zip: ["package", "Statische Website (ZIP)", "Zum Einspielen auf jeden Webserver oder Webspace. Empfohlen."],
   html: ["download", "Einzelne HTML-Datei", "Alle Bilder eingebettet. Für Offline-Präsentation, Archiv oder USB-Stick, nicht für Websites."],
 };
-function packageTab(project, { changed, flush }) {
+function packageTab(project, { flush }) {
   const box = el("div", null, "share-tab");
   const ready = !!project.published;
   if (!ready) box.append(notPublished());
   let type = "zip";
-  const settings = () => (project.export ??= { enquiry: "off" });
   const cards = el("div", null, "share-cards");
   cards.setAttribute("role", "radiogroup");
   cards.setAttribute("aria-label", "Paketart");
@@ -320,60 +319,15 @@ function packageTab(project, { changed, flush }) {
     card.append(input, head, el("span", text, "muted"));
     cards.append(card);
   }
-  const enabled = !!(project.published ?? project).settings?.enquiriesEnabled;
-  const select = el("select");
-  const canService = !!info?.configured;
-  for (const [value, label] of [
-    ["service", "An diesen Dienst senden (Dienst muss öffentlich erreichbar sein)"],
-    ["mail", "E-Mail-Link statt Formular"],
-    ["off", "Ausblenden"],
-  ]) {
-    const option = el("option", label);
-    option.value = value;
-    option.disabled = value === "service" && !canService;
-    select.append(option);
-  }
-  select.value = settings().enquiry === "service" && !canService ? "off" : settings().enquiry || "off";
-  select.disabled = !enabled;
-  const mail = el("input");
-  mail.type = "email";
-  mail.maxLength = 254;
-  mail.autocomplete = "off";
-  mail.placeholder = "anfragen@ihre-domain.de";
-  mail.value = settings().mail || "";
-  const mailField = field("E-Mail-Adresse für Anfragen", mail, "Steht im Paket und ist damit öffentlich.");
-  const hint = el("p", null, "field-hint");
   const error = el("p", null, "dialog-error");
   error.setAttribute("role", "alert");
   error.hidden = true;
   function sync() {
     drawNext();
-    mailField.hidden = select.value !== "mail" || !enabled;
     download.lastChild.textContent = type === "zip" ? "ZIP herunterladen" : "HTML-Datei herunterladen";
-    hint.textContent = !enabled
-      ? `${ready ? "Im veröffentlichten Stand" : "Im Entwurf"} ist das Anfrageformular aus. Das Paket enthält deshalb keins.`
-      : type === "html" && select.value === "service"
-        ? "Eine einzelne Datei kann nicht an den Dienst senden: Das Formular fehlt in dieser Fassung."
-        : !canService
-          ? "Senden an den Dienst braucht PUBLIC_ORIGIN in der Konfiguration."
-          : "Ein statischer Webserver kann keine Anfragen speichern. Die Website, auf der das Paket liegt, muss als erlaubte Domain eingetragen sein.";
   }
-  select.onchange = () => {
-    settings().enquiry = select.value;
-    changed();
-    sync();
-  };
-  mail.onchange = () => {
-    settings().mail = mail.value.trim();
-    changed();
-  };
   const download = button("ZIP herunterladen", "download", async () => {
     error.hidden = true;
-    if (select.value === "mail" && !mail.checkValidity()) {
-      error.textContent = "Bitte eine gültige E-Mail-Adresse angeben.";
-      error.hidden = false;
-      return;
-    }
     download.disabled = true;
     try {
       await flush();
@@ -405,9 +359,6 @@ function packageTab(project, { changed, flush }) {
   box.append(
     el("p", "Ein Paket ist Ihre Rundgang-Website als Dateien zum Mitnehmen. Sie legen sie selbst auf einen Webserver oder geben sie offline weiter. Wer nur einen Link braucht, nimmt „Link und Einbetten“.", "muted"),
     cards,
-    field("Anfrageformular im Export", select),
-    mailField,
-    hint,
     notice("Eine heruntergeladene Kopie lässt sich nicht zentral zurücknehmen und aktualisiert sich nicht. Bei Änderungen neu exportieren und die alten Dateien ersetzen."),
     error,
     footer,
@@ -639,7 +590,7 @@ export async function shareDialog(project, { changed, flush, tab = "link" }) {
   const intro = el("p", "Alle Wege verwenden den veröffentlichten Stand, nicht den Entwurf.", "muted");
   if (project.published) {
     const count = draftChanges(project).length;
-    if (count) intro.append(` Der Entwurf hat ${count === 1 ? "eine Änderung" : count + " Änderungen"}, die hier noch fehlen.`);
+    if (count) intro.append(` Der Entwurf hat ${count === 1 ? "eine Änderung, die hier noch fehlt" : count + " Änderungen, die hier noch fehlen"}.`);
   }
   const tabs = [
     ["link", "link", "Link und Einbetten"],

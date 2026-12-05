@@ -22,7 +22,7 @@ Internet ──HTTPS──▶ Nginx Proxy Manager (80/443, Let's Encrypt)
 Docker-Netzwerk "proxy" – keine Host-Ports; Notzugang 127.0.0.1:3511 per SSH-Tunnel
 ```
 
-## Das brauchst du
+## Das brauchen Sie
 
 - Docker und Docker Compose auf dem Server
 - Nginx Proxy Manager (NPM) als Container
@@ -44,7 +44,7 @@ In `deploy/.env` außerdem setzen:
 
 | Wert | Beispiel | Wofür |
 |---|---|---|
-| `PUBLIC_ORIGIN` | `https://rundgang.example.de` | Öffentliche Adresse: Link, Einbettungscode und QR-Code zeigen hierhin, ebenso das Anfrageformular im Export. Auch Origin-Prüfung des Formulars. Bei mehreren Adressen gilt für Links die erste |
+| `PUBLIC_ORIGIN` | `https://rundgang.example.de` | Öffentliche Adresse: Link, Einbettungscode und QR-Code zeigen hierhin. Bei mehreren Adressen gilt für Links die erste |
 | `ADMIN_ORIGIN` | `https://verwaltung.rundgang.example.de` | Schreibende Anfragen der Verwaltung nur von hier |
 | `EMBED_ORIGINS` | `https://www.ihre-domain.de https://helios.ihre-domain.de` | Diese Websites dürfen Rundgänge per iframe einbetten. Weitere trägt die Anwendung unter „Erlaubte Einbettungs-Domains“ ein |
 | `HELIOS_ORIGIN` | `https://helios.ihre-domain.de` | Nur Helios darf die Verwaltung einbetten (leer = niemand) |
@@ -136,7 +136,7 @@ docker run --rm -v theoria_rundgaenge:/data:ro -v /srv/backup:/backup alpine \
 find /srv/backup -name 'rundgaenge-*.tgz' -mtime +14 -delete
 ```
 
-Täglich per cron. Die Sicherung muss das ganze Volume umfassen: `projects.json` enthält nur Verweise, die Bilder liegen unter `images/`, die Anfragen in `enquiries.json`, Einbettungs-Domains und Ziele in `settings.json`, Upload-Protokolle in `uploads.json`. `deploy/.env` mit `SECRET_KEY` **getrennt** sichern (z. B. Passwortmanager) – ohne ihn sind gespeicherte Schlüssel und Zugangsdaten nicht mehr lesbar. Wiederherstellung einmal je Quartal testen.
+Täglich per cron. Die Sicherung muss das ganze Volume umfassen: `projects.json` enthält nur Verweise, die Bilder liegen unter `images/`, Einbettungs-Domains und Ziele in `settings.json`, Upload-Protokolle in `uploads.json`. `deploy/.env` mit `SECRET_KEY` **getrennt** sichern (z. B. Passwortmanager) – ohne ihn sind gespeicherte Schlüssel und Zugangsdaten nicht mehr lesbar. Wiederherstellung einmal je Quartal testen.
 
 ## Updates
 
@@ -148,10 +148,10 @@ docker compose -f deploy/compose.proxy.yaml ps   # Status „healthy“ abwarten
 
 ### Umzug der Daten beim ersten Start
 
-Ältere Versionen speichern Bilder und Anfragen in `/data/projects.json`. Beim ersten Start legt der Dienst die Bilder unter `/data/images/` ab, die Anfragen in `/data/enquiries.json` und schreibt `projects.json` neu (Protokollzeile `data_migrated`).
+Ältere Versionen speichern Bilder und Anfragen (die Anfrage-Funktion gibt es nicht mehr) in `/data/projects.json`. Beim ersten Start legt der Dienst die Bilder unter `/data/images/` ab, die Anfragen in `/data/enquiries.json` und schreibt `projects.json` neu (Protokollzeile `data_migrated`).
 
 - **Vorher:** das Volume sichern (siehe [Sicherung](#sicherung)) und freien Platz prüfen. Der Umzug braucht rund das 1,75-fache von `projects.json` zusätzlich, weil die Kopie der alten Datei erhalten bleibt und die Bilder dazukommen. `ls -l` im Volume zeigt die Größe.
-- **Kopie:** Vor dem Umzug entsteht `projects.vor-umzug-<kennung>.json`. Der Dienst löscht sie nie. Prüfe nach dem Update einige Rundgänge und entferne sie dann von Hand; bis dahin liegen die Bilder doppelt im Volume.
+- **Kopie:** Vor dem Umzug entsteht `projects.vor-umzug-<kennung>.json`. Der Dienst löscht sie nie. Prüfen Sie nach dem Update einige Rundgänge und entfernen Sie sie dann von Hand; bis dahin liegen die Bilder doppelt im Volume.
 - **Abbruch:** Fällt der Dienst mitten im Umzug aus, setzt der nächste Start neu an. Scheitert der Umzug, startet der Dienst nicht, die Meldung steht in `docker compose logs`, und `projects.json` bleibt, wie sie war. Die Dauer hängt an der Dateigröße und liegt bei wenigen Sekunden je 100 MB; so lange ist der Dienst nicht erreichbar.
 - **Unlesbare Bilder:** Ein einzelnes defektes Bild hält den Umzug nicht auf. Der Rundgang lädt ohne dieses Bild, die Protokollzeile `unreadable_field` nennt Rundgang, Stand, Standort oder Geschoss und Feld. Der Inhalt steht weiter in der Kopie, sie also erst löschen, wenn keine solche Zeile offen ist. Das Panorama muss neu hochgeladen werden, vorher lässt sich der Rundgang nicht veröffentlichen.
 - **Offene Editor-Fenster:** vor dem Update speichern und nach dem Update neu laden. Ein altes Fenster überträgt weiter den ganzen Entwurf mit Bildern, scheitert ab 8 MB an der neuen Grenze und bittet dann ums Neuladen. Was dort seit dem letzten Speichern geändert oder neu hochgeladen wurde, lag nie auf dem Server und ist danach weg.

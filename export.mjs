@@ -36,21 +36,11 @@ const escapeHtml = (text) =>
 /** Zeichenketten in <script>-Blöcken: </script> und <!-- dürfen nicht vorkommen. */
 const scriptSafe = (json) => json.replace(/</g, "\\u003c");
 
-/** Wie sich das Anfrageformular im Paket verhält. Gibt es im Stand keins, gibt es auch hier keins. */
-export function enquiryMode(project, type, publicBase) {
-  const wanted = project.export?.enquiry || "off";
-  if (!project.published?.settings?.enquiriesEnabled || wanted === "off") return { mode: "off" };
-  if (wanted === "mail") return project.export?.mail ? { mode: "mail", mail: project.export.mail } : { mode: "off" };
-  // Eine Datei auf dem USB-Stick hat keinen Ursprung, den der Dienst per CORS zulassen könnte.
-  if (type === "html" || !publicBase) return { mode: "off" };
-  return { mode: "service", endpoint: `${publicBase}/api/public/${encodeURIComponent(project.publicId)}/enquiries` };
-}
-
 /**
  * Stand für tour.json. image(ref) liefert die Adresse im Paket.
  * Nur aufgezählte Felder, damit auch ältere Stände nichts Unbekanntes mitbringen.
  */
-export function exportTour(project, enquiry, image) {
+export function exportTour(project, image) {
   const pub = project.published;
   const numbered = (list, prefix) => new Map((list || []).map((item, i) => [item.id, prefix + (i + 1)]));
   const sceneIds = numbered(pub.scenes, "s"),
@@ -63,7 +53,6 @@ export function exportTour(project, enquiry, image) {
     details: pub.details ?? null,
     address: pub.address ?? null,
     settings: {
-      enquiriesEnabled: enquiry.mode === "service",
       showDetails: !!pub.settings?.showDetails,
       showAddress: !!pub.settings?.showAddress,
       showFloorplan: !!pub.settings?.showFloorplan,
@@ -100,25 +89,19 @@ export function exportTour(project, enquiry, image) {
     })),
   };
   if (pub.poster) tour.poster = image(pub.poster);
-  if (enquiry.mode === "service") tour.enquiry = { endpoint: enquiry.endpoint };
-  if (enquiry.mode === "mail")
-    tour.enquiry = { mailto: `mailto:${enquiry.mail}?subject=${encodeURIComponent("Anfrage zu " + pub.title)}` };
   return tour;
 }
 
-function connectSources(enquiry) {
-  return ["'self'", ...(enquiry.endpoint ? [new URL(enquiry.endpoint).origin] : [])].join(" ");
-}
-const metaCsp = (enquiry) => [...CSP_BASE, "connect-src " + connectSources(enquiry), ...CSP_END].join("; ");
+const metaCsp = [...CSP_BASE, "connect-src 'self'", ...CSP_END].join("; ");
 
-function indexHtml(project, enquiry) {
+function indexHtml(project) {
   return `<!doctype html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1d2d3d">
-<meta http-equiv="Content-Security-Policy" content="${escapeHtml(metaCsp(enquiry))}">
+<meta name="theme-color" content="#12233d">
+<meta http-equiv="Content-Security-Policy" content="${escapeHtml(metaCsp)}">
 <title>${escapeHtml(project.published.title)} · 360°-Rundgang</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
@@ -132,10 +115,10 @@ function indexHtml(project, enquiry) {
 }
 
 /** .htaccess für Apache-Webspace: dieselbe strenge CSP wie der Dienst, Einbetten nur für eingetragene Domains. */
-export function htaccess(enquiry, embedOrigins = []) {
+export function htaccess(embedOrigins = []) {
   const csp = [
     ...CSP_BASE,
-    "connect-src " + connectSources(enquiry),
+    "connect-src 'self'",
     ...CSP_END,
     "frame-ancestors " + ["'self'", ...embedOrigins].join(" "),
   ].join("; ");
@@ -165,17 +148,12 @@ Options -Indexes
 `;
 }
 
-function readme(project, enquiry) {
+function readme(project) {
   const stand = project.published.publishedAt?.slice(0, 10) || "";
-  const form = {
-    off: "Das Anfrageformular ist in diesem Paket ausgeblendet.",
-    mail: "Statt des Formulars öffnet ein Link das E-Mail-Programm der Besucher.",
-    service: "Das Anfrageformular sendet an den Dienst, aus dem dieses Paket stammt. Die Domain dieser Website muss dort als erlaubte Einbettungs-Domain eingetragen sein.",
-  }[enquiry.mode];
   return `${project.published.title}
 360°-Rundgang, veröffentlichter Stand${stand ? " vom " + stand : ""}
 
-So bringst du den Rundgang ins Netz
+So bringen Sie den Rundgang ins Netz
 - Den ganzen Ordner auf den Webserver kopieren, auch die versteckte Datei .htaccess.
 - Aufrufen: https://IHRE-DOMAIN.DE/ORDNER/ (mit Schrägstrich am Ende).
 - Der Rundgang braucht keine Datenbank und kein PHP und läuft in jedem Unterordner.
@@ -189,8 +167,6 @@ Inhalt
 - tour.json: der veröffentlichte Rundgang
 - bilder/: Panoramen und Grundrisse
 - .htaccess: Sicherheitsheader für Apache; unter nginx siehe Anleitung
-
-${form}
 
 Eine Kopie aktualisiert sich nicht und lässt sich nicht zentral zurücknehmen. Nach
 Änderungen neu exportieren und die alten Dateien ersetzen.
@@ -219,9 +195,8 @@ const publishedRefs = (pub) => [...new Set([...imageRefs(pub), ...(pub.poster ? 
  * zuletzt tour.json und index.html, damit nie eine Seite auf fehlende Dateien zeigt.
  * Eintrag: { path, hash, size, data | file }.
  */
-export async function packageEntries(project, { root, images, publicBase, embedOrigins = [] }) {
+export async function packageEntries(project, { root, images, embedOrigins = [] }) {
   if (!project.published) throw Object.assign(Error("Bitte zuerst veröffentlichen."), { status: 409 });
-  const enquiry = enquiryMode(project, "zip", publicBase);
   const publicDir = path.join(root, "public");
   const text = (name, value) => {
     const data = Buffer.from(value);
@@ -240,7 +215,7 @@ export async function packageEntries(project, { root, images, publicBase, embedO
   const css = await readFile(path.join(publicDir, "style.css"), "utf8");
   const fonts = await Promise.all(cssFonts(css).map((f) => file("fonts/" + f, path.join(publicDir, "fonts", f))));
   const modules = await Promise.all(VIEWER_MODULES.map((m) => file(m, path.join(publicDir, m))));
-  const tour = exportTour(project, enquiry, (ref) => "bilder/" + path.basename(ref));
+  const tour = exportTour(project, (ref) => "bilder/" + path.basename(ref));
   return [
     ...pictures,
     ...fonts,
@@ -248,10 +223,10 @@ export async function packageEntries(project, { root, images, publicBase, embedO
     text("style.css", css.replaceAll('url("/fonts/', 'url("fonts/')),
     await file("favicon.svg", path.join(publicDir, "brand", "favicon.svg")),
     await file("THREE-LICENSE.txt", path.join(root, "THREE-LICENSE.txt")),
-    text("LIESMICH.txt", readme(project, enquiry)),
-    text(".htaccess", htaccess(enquiry, embedOrigins)),
+    text("LIESMICH.txt", readme(project)),
+    text(".htaccess", htaccess(embedOrigins)),
     text("tour.json", JSON.stringify(tour)),
-    text("index.html", indexHtml(project, enquiry)),
+    text("index.html", indexHtml(project)),
   ];
 }
 
@@ -317,15 +292,14 @@ const hashSource = (text) => `'sha256-${createHash("sha256").update(text).digest
  * steht in einem eigenen Block, eine einzige Zeichenkette für alle wäre zu lang für JSON.parse.
  * Die CSP erlaubt nur die beiden Skripte und den Stil über ihre Prüfsummen.
  */
-export async function writeSingleHtml(project, { root, images, publicBase }, write) {
+export async function writeSingleHtml(project, { root, images }, write) {
   if (!project.published) throw Object.assign(Error("Bitte zuerst veröffentlichen."), { status: 409 });
   const publicDir = path.join(root, "public");
-  const enquiry = enquiryMode(project, "html", publicBase);
   const refs = publishedRefs(project.published);
   const blocks = new Map(refs.map((ref, i) => [ref, "bild-" + (i + 1)]));
   const sources = [];
   for (const ref of refs) sources.push(await checkedImage(images, ref));
-  const tour = exportTour(project, enquiry, (ref) => "#" + blocks.get(ref));
+  const tour = exportTour(project, (ref) => "#" + blocks.get(ref));
   const imports = {};
   for (const name of VIEWER_MODULES) {
     const source = await readFile(path.join(publicDir, name), "utf8");

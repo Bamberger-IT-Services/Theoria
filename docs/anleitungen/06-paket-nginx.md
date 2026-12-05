@@ -11,10 +11,10 @@ zuletzt-geprüft: 2026-11-06
 
 Wofür: Den Rundgang unabhängig vom Dienst auf einem eigenen Webserver ausliefern.
 
-## Das brauchst du
+## Das brauchen Sie
 
 - SSH-Zugang zum Server mit sudo-Rechten
-- nginx mit HTTPS für deine Domain
+- nginx mit HTTPS für Ihre Domain
 
 ## Schritte
 
@@ -52,11 +52,8 @@ Wofür: Den Rundgang unabhängig vom Dienst auf einem eigenen Webserver ausliefe
 ## Wichtig
 
 - Eine Kopie lässt sich nicht zentral zurücknehmen und aktualisiert sich nicht. Bei Änderungen neu exportieren und ersetzen – oder [direkt hochladen lassen](08-ziel-sftp.md).
-- Ein statischer Server speichert keine Anfragen. Das Anfrageformular sendet an den Dienst, öffnet eine E-Mail oder ist ausgeblendet (**„Anfrageformular im Export“**). War es im veröffentlichten Stand aus, fehlt es auch im Paket.
-- **An diesen Dienst senden** braucht `PUBLIC_ORIGIN`, und die Domain der Website muss unter **„Erlaubte Einbettungs-Domains“** stehen. Sonst lehnt der Dienst die Anfrage ab.
-- **E-Mail-Link** nennt die eingetragene Adresse im Paket. Sie ist damit öffentlich.
-- Das Paket enthält nur den veröffentlichten Stand: keine Entwürfe, keine Anfragen, keine internen Kennungen, keine Zugangsdaten.
-- **Einzelne HTML-Datei:** Alle Bilder stecken in der Datei, sie läuft per Doppelklick ohne Webserver. Ein Anfrageformular an den Dienst gibt es dort nicht, weil eine Datei auf der Festplatte keine Adresse hat. Die ZIP-Fassung läuft dagegen nur über einen Webserver.
+- Das Paket enthält nur den veröffentlichten Stand: keine Entwürfe, keine internen Kennungen, keine Zugangsdaten.
+- **Einzelne HTML-Datei:** Alle Bilder stecken in der Datei, sie läuft per Doppelklick ohne Webserver. Die ZIP-Fassung läuft dagegen nur über einen Webserver.
 
 ## Häufige Probleme
 

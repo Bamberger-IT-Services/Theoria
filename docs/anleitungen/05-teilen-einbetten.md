@@ -32,7 +32,7 @@ Block **„Individuelles HTML“** einfügen und den Einbettungscode hineinkopie
 
 ## Voraussetzung
 
-Die Domain deiner Website muss als erlaubte Einbettungs-Domain eingetragen sein, sonst bleibt der Rahmen leer. Das schützt davor, dass fremde Seiten deine Rundgänge einbinden.
+Die Domain Ihrer Website muss als erlaubte Einbettungs-Domain eingetragen sein, sonst bleibt der Rahmen leer. Das schützt davor, dass fremde Seiten Ihre Rundgänge einbinden.
 
 Im Reiter **„Link und Einbetten“** unter **„Erlaubte Einbettungs-Domains“** eine Adresse je Zeile eintragen, zum Beispiel `https://www.ihre-domain.de`, ohne Pfad, und **„Domains speichern“**. Das gilt sofort und für alle Rundgänge, nur auf der öffentlichen Adresse. Der Administrator kann zusätzlich feste Domains in `EMBED_ORIGINS` (`deploy/.env`) setzen; sie stehen dann unter der Liste.
 

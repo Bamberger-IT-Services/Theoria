@@ -52,39 +52,6 @@ test("Mit Anmeldung bleibt der interne Dienstname erreichbar", async () => {
   }
 });
 
-test("Anfrage-Limit gilt je Besucher, nicht je Proxy", async () => {
-  const dir = await tempDir();
-  const server = await startServer({ DATA_DIR: dir, TRUST_PROXY: "1", TRUSTED_PROXIES: "127.0.0.1" });
-  try {
-    const base = server.base("combined");
-    const session = await fetch(base + "/api/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Origin: base },
-      body: JSON.stringify({ password: "test-only-password-1234" }),
-    });
-    const cookie = session.headers.get("set-cookie").split(";")[0];
-    const { csrfToken } = await session.json();
-    const headers = { Cookie: cookie, "X-CSRF-Token": csrfToken, Origin: base, "Content-Type": "application/json" };
-    const p = await (await fetch(base + "/api/projects", { method: "POST", headers, body: "{}" })).json();
-    p.settings.enquiriesEnabled = true;
-    p.scenes = [{ id: "flur", name: "Flur", image: IMAGE, hotspots: [] }];
-    assert.equal((await fetch(base + "/api/projects/" + p.id, { method: "PUT", headers, body: JSON.stringify(p) })).status, 200);
-    assert.equal((await fetch(base + "/api/projects/" + p.id + "/publish", { method: "POST", headers })).status, 200);
-    const ask = (ip) =>
-      fetch(base + "/api/public/" + p.publicId + "/enquiries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-Forwarded-For": ip },
-        body: JSON.stringify({ name: "Test", email: "a@example.test", message: "Hallo", consent: true }),
-      });
-    for (let i = 0; i < 5; i++) assert.equal((await ask("203.0.113.1")).status, 201);
-    assert.equal((await ask("203.0.113.1")).status, 429);
-    assert.equal((await ask("203.0.113.2")).status, 201);
-  } finally {
-    await server.stop();
-    await rm(dir, { recursive: true, force: true });
-  }
-});
-
 test("Speichern während des Löschens stellt den Rundgang nicht wieder her", async () => {
   const dir = await tempDir();
   const server = await startServer({ DATA_DIR: dir });
@@ -111,68 +78,6 @@ test("Speichern während des Löschens stellt den Rundgang nicht wieder her", as
     const trash = await (await fetch(base + "/api/projects?trash=1", { headers })).json();
     assert.equal(trash.length, 1);
     assert.equal(trash[0].title, "Neuer Rundgang");
-  } finally {
-    await server.stop();
-    await rm(dir, { recursive: true, force: true });
-  }
-});
-
-/** Sendet den Anfang einer Besucher-Anfrage; finish() liefert den Rest und den Status. */
-function slowEnquiry(base, publicId) {
-  const payload = JSON.stringify({ name: "Test", email: "a@example.test", message: "Hallo", consent: true });
-  const { hostname, port } = new URL(base);
-  let finish;
-  const status = new Promise((resolve, reject) => {
-    const req = http.request(
-      { hostname, port, method: "POST", path: "/api/public/" + publicId + "/enquiries", headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(payload) } },
-      (res) => { res.resume(); resolve(res.statusCode); },
-    );
-    req.once("error", reject);
-    req.write(payload.slice(0, 5));
-    finish = () => req.end(payload.slice(5));
-  });
-  return new Promise((r) => setTimeout(r, 100)).then(() => ({ done: () => (finish(), status) }));
-}
-
-test("Langsame Besucher-Anfrage überschreibt keinen neueren Stand", async () => {
-  const dir = await tempDir();
-  const server = await startServer({ DATA_DIR: dir });
-  try {
-    const base = server.base("combined");
-    const { headers } = await login(base);
-    const url = (p, rest = "") => base + "/api/projects/" + p.id + rest;
-    async function tour() {
-      const p = await (await fetch(base + "/api/projects", { method: "POST", headers, body: "{}" })).json();
-      p.settings.enquiriesEnabled = true;
-      p.scenes = [{ id: "flur", name: "Flur", image: IMAGE, hotspots: [] }];
-      await fetch(url(p), { method: "PUT", headers, body: JSON.stringify(p) });
-      await fetch(url(p, "/publish"), { method: "POST", headers });
-      return p;
-    }
-    // Löschen währenddessen
-    let p = await tour();
-    let slow = await slowEnquiry(base, p.publicId);
-    await fetch(url(p), { method: "DELETE", headers });
-    assert.equal(await slow.done(), 404);
-    assert.equal((await fetch(base + "/api/public/" + p.publicId)).status, 404);
-    // Zurücknehmen währenddessen
-    p = await tour();
-    slow = await slowEnquiry(base, p.publicId);
-    await fetch(url(p, "/unpublish"), { method: "POST", headers });
-    assert.equal(await slow.done(), 404);
-    assert.equal((await fetch(base + "/api/public/" + p.publicId)).status, 404);
-    // Bearbeiten währenddessen
-    p = await tour();
-    slow = await slowEnquiry(base, p.publicId);
-    await fetch(url(p), { method: "PUT", headers, body: JSON.stringify({ ...p, title: "Neu" }) });
-    assert.equal(await slow.done(), 201);
-    const after = await (await fetch(url(p), { headers })).json();
-    assert.equal(after.title, "Neu");
-    assert.equal(after.enquiries.length, 1);
-    // Zwei Anfragen zugleich
-    const [a, b] = [await slowEnquiry(base, p.publicId), await slowEnquiry(base, p.publicId)];
-    assert.deepEqual(await Promise.all([a.done(), b.done()]), [201, 201]);
-    assert.equal((await (await fetch(url(p), { headers })).json()).enquiries.length, 3);
   } finally {
     await server.stop();
     await rm(dir, { recursive: true, force: true });

@@ -180,14 +180,6 @@ test("IDs ohne crypto.randomUUID: eindeutig, auch über http://<LAN-IP> nutzbar"
     assert.doesNotMatch((await file(name)).replace(/\/\*\*.*\*\//g, ""), /crypto\.randomUUID\(/, name);
 });
 
-test("Anfrageformular trägt das Köderfeld website für den Server", async () => {
-  const viewer = await file("viewer.js");
-  assert.match(viewer, /website\.name = "website"/);
-  assert.match(viewer, /website\.tabIndex = -1/);
-  assert.match(viewer, /website\.autocomplete = "off"/);
-  assert.match(viewer, /website: website\.value/);
-});
-
 test("Jede Darstellung und Schrift hat einen Block in style.css, Schriften liegen lokal", async () => {
   const css = await file("style.css");
   for (const look of LOOK_KEYS) assert.ok(css.includes(`.tour-stage[data-look="${look}"]`), look);
@@ -210,7 +202,7 @@ test("Viewer bleibt eigenes Bundle: kein Editor-Code, keine Kopfzeile, keine Inl
   assert.match(viewer, /export function renderTour/);
   assert.doesNotMatch(viewer, /alert\(/);
   const app = await file("app.js");
-  assert.doesNotMatch(app, /function (renderTour|publicTour|enquiryForm)\b/);
+  assert.doesNotMatch(app, /function (renderTour|publicTour)\b/);
   assert.doesNotMatch(app, /startsWith\("\/r\/"\)/);
   assert.match(app, /import \{ renderTour \} from ".\/viewer.js"/);
 });

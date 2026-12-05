@@ -1,7 +1,7 @@
 import { createAiService } from "./ai.mjs";
 import { validate, publicSnapshot, draftChanged, draftFields, imageRefs, isImageRef, MAX_IMAGE_BYTES, migrateFloorplan } from "./domain.mjs";
 import { auditImages, openStorage, writeAtomic } from "./storage.mjs";
-import { createAuth, clientIp, ipKey, proxyList } from "./auth.mjs";
+import { createAuth, clientIp, proxyList } from "./auth.mjs";
 import { parseSecretKey, SECRET_KEY_HINT } from "./secrets.mjs";
 import { logEvent } from "./log.mjs";
 import { createHelp, parseDocsUrl } from "./help.mjs";
@@ -109,7 +109,6 @@ try {
 } catch (e) {
   fatal(e.message);
 }
-const inquiryLimits = new Map();
 let queue = Promise.resolve();
 /** Bestand mit Schlüsseln: Ein neuer Stand gilt erst, wenn er auf der Platte liegt. */
 function keeper(name, value) {
@@ -140,9 +139,7 @@ function keeper(name, value) {
   };
 }
 const state = storage.projects;
-const enquiries = storage.enquiries;
 const commit = keeper("projects.json", state);
-const commitEnquiries = keeper("enquiries.json", enquiries);
 /** Erlaubte Einbettungs-Domains: aus der Umgebung und aus den Einstellungen. */
 const allEmbedOrigins = () => [...new Set([...config.embedOrigins, ...settings.embedOrigins()])];
 let distribution;
@@ -154,7 +151,6 @@ try {
     state,
     commit,
     settings,
-    publicBase: () => (config.publicOrigins[0] ? config.publicOrigins[0] + BASE : null),
     embedOrigins: allEmbedOrigins,
     log: logEvent,
   });
@@ -446,24 +442,7 @@ function handler(mode) {
       logEvent("host_rejected", { ip: clientIp(req, config.proxyTrust), path: url.pathname });
       return send(res, 421, { error: "Unbekannter Hostname." });
     }
-    // Exportierte Pakete liegen auf fremden Domains; nur das Anfrageformular darf von dort kommen.
-    const enquiryOrigin =
-      parts[0] === "api" && parts[1] === "public" && parts[3] === "enquiries" && parts.length === 4
-        ? distribution.corsOrigin(req, parts[2])
-        : null;
-    if (enquiryOrigin) {
-      res.setHeader("Access-Control-Allow-Origin", enquiryOrigin);
-      res.setHeader("Vary", "Origin");
-      if (req.method === "OPTIONS") {
-        res.writeHead(204, {
-          "Access-Control-Allow-Methods": "POST",
-          "Access-Control-Allow-Headers": "Content-Type",
-          "Access-Control-Max-Age": "600",
-        });
-        return res.end();
-      }
-    }
-    if (!SAFE_METHODS.has(req.method) && !enquiryOrigin && !originAllowed(req, mode)) {
+    if (!SAFE_METHODS.has(req.method) && !originAllowed(req, mode)) {
       logEvent("origin_rejected", { ip: clientIp(req, config.proxyTrust), path: url.pathname });
       return send(res, 403, { error: "Fremder Ursprung nicht erlaubt." });
     }
@@ -482,53 +461,6 @@ function handler(mode) {
       const p = Object.values(state).find((p) => p.publicId === parts[2]);
       if (!p?.published || p.deletedAt)
         return send(res, 404, { error: "Rundgang nicht verfügbar." });
-      if (req.method === "POST" && parts[3] === "enquiries") {
-        if (!p.published.settings?.enquiriesEnabled)
-          return send(res, 404, { error: "Anfrageformular nicht verfügbar." });
-        const b = await body(req);
-        if (b.website) return send(res, 200, { ok: true });
-        if (
-          typeof b.name !== "string" ||
-          b.name.trim().length < 2 ||
-          b.name.length > 150 ||
-          typeof b.email !== "string" ||
-          b.email.length > 254 ||
-          !/^\S+@\S+\.\S+$/.test(b.email) ||
-          typeof b.message !== "string" ||
-          !b.message.trim() ||
-          b.message.length > 5000 ||
-          b.consent !== true
-        )
-          throw Error(
-            "Bitte Name, gültige E-Mail, Nachricht und Einwilligung angeben.",
-          );
-        // Das Einlesen dauert: Nur auf dem jetzigen Stand aufbauen, nie auf dem von vorher.
-        const live = state[p.id];
-        if (!live?.published?.settings?.enquiriesEnabled || live.deletedAt)
-          return send(res, 404, { error: "Anfrageformular nicht verfügbar." });
-        const key = ipKey(clientIp(req, config.proxyTrust));
-        const now = Date.now();
-        for (const [k, v] of inquiryLimits)
-          if (now - v.start > 3600000) inquiryLimits.delete(k);
-        const limit = inquiryLimits.get(key) || { start: now, count: 0 };
-        if (limit.count >= 5)
-          return send(res, 429, {
-            error: "Zu viele Anfragen. Bitte später erneut versuchen.",
-          });
-        limit.count++;
-        inquiryLimits.set(key, limit);
-        await commitEnquiries(p.id, [
-          ...(enquiries[p.id] || []),
-          {
-            id: randomUUID(),
-            name: b.name.trim(),
-            email: b.email.trim(),
-            message: b.message.trim(),
-            createdAt: new Date().toISOString(),
-          },
-        ]);
-        return send(res, 201, { ok: true });
-      }
       if (!SAFE_METHODS.has(req.method))
         return send(res, 405, { error: "Methode nicht erlaubt." });
       // Vorschaubild für Tippen-zum-Starten. Unter /bilder/ bleiben Vorschaubilder privat.
@@ -668,7 +600,7 @@ function handler(mode) {
           res,
           200,
           id
-            ? { ...state[id], enquiries: enquiries[id] }
+            ? state[id]
             : Object.values(state)
                 .filter(p => Boolean(p.deletedAt) === (url.searchParams.get("trash") === "1"))
                 .filter(

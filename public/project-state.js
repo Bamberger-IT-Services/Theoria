@@ -81,7 +81,6 @@ export function publicView(p) {
       })),
     })),
     settings: {
-      enquiriesEnabled: !!p.settings?.enquiriesEnabled,
       showDetails: !!p.settings?.showDetails,
       showAddress: !!p.settings?.showAddress,
       showFloorplan,
@@ -112,7 +111,6 @@ const FREIGABEN = {
   showDetails: "Miete und Fläche zeigen",
   showAddress: "Adresse zeigen",
   showFloorplan: "Grundriss zeigen",
-  enquiriesEnabled: "Anfrageformular aktiv",
 };
 /** Änderungen an der Reihenfolge einer Liste, soweit die Einträge noch da sind. */
 function orderChanged(before, after) {
@@ -541,11 +539,11 @@ export const saveRejected = (e) => e.status >= 400 && e.status < 500 && e.status
 export function saveFailure(e) {
   // Ohne Antwort oder mit Serverfehler lohnt ein neuer Versuch, eine Ablehnung bleibt eine Ablehnung.
   if (!e.status || e.status >= 500)
-    return { retry: true, text: "Der Server ist nicht erreichbar. Deine Änderungen bleiben in diesem Fenster erhalten; ein neuer Versuch folgt automatisch." };
+    return { retry: true, text: "Der Server ist nicht erreichbar. Ihre Änderungen bleiben in diesem Fenster erhalten; ein neuer Versuch folgt automatisch." };
   // 413 kommt auch vom Proxy, dann ohne eigene Meldung.
   if (e.status === 413)
     return { retry: false, text: "Der Entwurf ist zu groß zum Speichern. Bitte die Seite neu laden; was seit dem letzten Speichern geändert wurde, fehlt danach." };
-  return { retry: false, text: e.message + " Deine Änderungen bleiben in diesem Fenster erhalten." };
+  return { retry: false, text: e.message + " Ihre Änderungen bleiben in diesem Fenster erhalten." };
 }
 
 /** Macht ein Rückgängig ungültig, sobald Rundgang oder Standort nicht mehr dieselben sind. */

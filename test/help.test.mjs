@@ -257,7 +257,7 @@ test("Hilfe nur auf dem Verwaltungs-Port hinter der Anmeldung", async () => {
     const doc = await page.json();
     assert.equal(doc.titel, "Aufnahmen vorbereiten");
     assert.equal(doc.geprueft.length, 10);
-    assert.match(doc.html, /id="hilfe-so-nimmst-du-auf"/);
+    assert.match(doc.html, /id="hilfe-so-nehmen-sie-auf"/);
     assert.match(doc.html, /src="\/help\/bilder\/screens\//);
     assert.doesNotMatch(doc.html, /<h1/, "Titel zeigt das Panel selbst");
     assert.equal(doc.forgejoUrl, "https://git.beispiel.test/o/r/src/branch/main/docs/anleitungen/01-aufnahmen.md");

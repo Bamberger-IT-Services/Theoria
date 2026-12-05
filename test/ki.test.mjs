@@ -540,7 +540,7 @@ test("Übernehmen ist rückgängig zu machen: Position, Name, Raum, Kalibrierung
   let changes = 0;
   const review = createReview(p, { ...meta, assignments: [nachOben] }, () => changes++);
   const [entry] = review.entries;
-  assert.match(acceptNotes(review, entry), /ersetzt deine gesetzte Position/);
+  assert.match(acceptNotes(review, entry), /ersetzt Ihre gesetzte Position/);
   review.decide(entry, "all");
   assert.equal(p.rooms.length, 2);
   review.undo(entry);
@@ -562,7 +562,7 @@ test("Übernehmen ist rückgängig zu machen: Position, Name, Raum, Kalibrierung
   assert.equal(q.rooms.length, 2);
   const s = twoFloors();
   s.scenes[0].planSource = "ai";
-  assert.doesNotMatch(acceptNotes(createReview(s, { ...meta, assignments: [nachOben] }, () => {}), { item: nachOben, sceneId: "a" }), /ersetzt deine/);
+  assert.doesNotMatch(acceptNotes(createReview(s, { ...meta, assignments: [nachOben] }, () => {}), { item: nachOben, sceneId: "a" }), /ersetzt Ihre/);
 });
 
 test("Geschosswechsel von Hand löscht die Kalibrierung wie das Übernehmen", () => {

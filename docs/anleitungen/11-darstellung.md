@@ -9,14 +9,14 @@ zuletzt-geprüft: 2026-11-06
 
 Wofür: Aussehen der öffentlichen Ansicht an Objekt und Marke anpassen.
 
-## Das brauchst du
+## Das brauchen Sie
 
-- Einen Rundgang mit mindestens einem Panorama, damit die Miniaturen dein Bild zeigen
+- Einen Rundgang mit mindestens einem Panorama, damit die Miniaturen Ihr Bild zeigen
 
 ## Schritte
 
 1. Menü **„…“ → „Darstellung für Besucher“**.
-2. Eine der fünf Darstellungen wählen. Die Miniatur zeigt die Bedienflächen mit deinem Panorama.
+2. Eine der fünf Darstellungen wählen. Die Miniatur zeigt die Bedienflächen mit Ihrem Panorama.
 3. Schrift für Raumnamen und Bedienelemente wählen: **Barlow Condensed** (Standard), **Manrope** oder **Source Serif**. Fließtexte bleiben in Roboto.
 4. **„In der Vorschau ansehen“**, dann veröffentlichen. Erst dann sehen Besucher die Änderung.
 
@@ -32,7 +32,7 @@ Wofür: Aussehen der öffentlichen Ansicht an Objekt und Marke anpassen.
 
 Ohne Auswahl gilt Stahlblau mit Barlow Condensed. Alle Schriften werden mit dem Rundgang ausgeliefert, es werden keine fremden Server angefragt.
 
-Die Vorschau zeigt, was Besucher sehen: Grundriss, Details und Adresse nur, wenn sie freigegeben sind. Das Anfrageformular ist dort sichtbar, sendet aber nichts.
+Die Vorschau zeigt, was Besucher sehen: Grundriss, Details und Adresse nur, wenn sie freigegeben sind.
 
 ![Darstellung für Besucher](../bilder/screens/16-darstellung.jpg)
 

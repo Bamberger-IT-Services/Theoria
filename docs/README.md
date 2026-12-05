@@ -7,7 +7,7 @@ Anleitungen für Anwender und Administratoren. Diese Dateien sind die einzige Qu
 - [Aufnahmen vorbereiten](anleitungen/01-aufnahmen.md) – Kameras, Anforderungen, Aufnahmepraxis
 - [Den ersten Rundgang erstellen](anleitungen/02-erster-rundgang.md)
 - [Standorte mit KI zuordnen](anleitungen/04-ki-zuordnung.md)
-- [Noch keinen Webserver? So kommt dein Rundgang ins Internet](anleitungen/12-webserver-von-null.md)
+- [Noch keinen Webserver? So kommt Ihr Rundgang ins Internet](anleitungen/12-webserver-von-null.md)
 - [Teilen und auf einer Website einbetten](anleitungen/05-teilen-einbetten.md)
 - [Darstellung für Besucher wählen](anleitungen/11-darstellung.md)
 

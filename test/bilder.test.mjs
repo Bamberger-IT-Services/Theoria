@@ -308,30 +308,21 @@ test("Gemeinsamer Port: Entwurfsbilder nur angemeldet", async () => {
   }
 });
 
-test("Anfragen liegen getrennt und überleben Neustart und Speichern", async () => {
-  const dir = await temp();
+test("Früher gespeicherte Anfragen bleiben als Datei liegen, die API gibt sie nicht mehr aus", async () => {
+  const dir = await oldDir();
   let s = await twoPorts(dir);
   try {
-    const p = await s.create();
-    await s.upload(p.id, 1);
-    p.settings.enquiriesEnabled = true;
-    p.scenes = [{ id: "a", name: "A", image: refOf(1), hotspots: [] }];
-    await s.put(p);
-    await s.post(p.id, "/publish");
-    const r = await fetch(s.open + "/api/public/" + p.publicId + "/enquiries", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "Anna", email: "a@example.test", message: "Hallo", consent: true }),
-    });
-    assert.equal(r.status, 201);
-    assert.doesNotMatch(await readFile(path.join(dir, "projects.json"), "utf8"), /Anna/);
-    assert.equal((await json(path.join(dir, "enquiries.json")))[p.id][0].name, "Anna");
-    assert.equal((await s.put({ ...p, enquiries: [] })).status, 200);
     await s.server.stop();
+    const before = await readFile(path.join(dir, "enquiries.json"), "utf8");
+    assert.match(before, /Anna/);
     s = await twoPorts(dir);
-    const loaded = await (await fetch(s.url(p.id), { headers: s.headers })).json();
-    assert.equal(loaded.enquiries.length, 1, "Client kann Anfragen nicht überschreiben");
-    assert.doesNotMatch(await (await fetch(s.open + "/api/public/" + p.publicId)).text(), /Anna/);
+    const loaded = await (await fetch(s.url("p1"), { headers: s.headers })).json();
+    assert.equal(loaded.enquiries, undefined);
+    assert.equal((await s.put(loaded)).status, 200);
+    assert.equal((await s.post("p1", "/publish")).status, 200);
+    await s.server.stop();
+    assert.equal(await readFile(path.join(dir, "enquiries.json"), "utf8"), before);
+    s = await twoPorts(dir);
   } finally {
     await s.server.stop();
     await rm(dir, { recursive: true, force: true });
@@ -350,7 +341,7 @@ test("Migrierter Bestand im Dienst: öffentlich sichtbar, Entwurfsvorschau nicht
     assert.equal(list[0].draftChanged, false);
     assert.equal((await s.post("p1", "/publish")).status, 200);
     const loaded = await (await fetch(s.url("p1"), { headers: s.headers })).json();
-    assert.equal(loaded.enquiries[0].name, "Anna");
+    assert.equal(loaded.enquiries, undefined);
     assert.equal(s.server.logs.filter((l) => l.event === "data_migrated").length, 1);
   } finally {
     await s.server.stop();

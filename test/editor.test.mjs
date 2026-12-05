@@ -93,7 +93,6 @@ test("Änderungsliste benennt jede Art von Änderung", () => {
     [(p) => (p.floors = []), "Grundriss entfernt"],
     [(p) => (p.details = "70 m²"), "Miete und Fläche geändert"],
     [(p) => (p.address = "Andere Straße"), "Adresse geändert"],
-    [(p) => (p.settings.enquiriesEnabled = true), "Freigabe geändert: Anfrageformular aktiv an"],
   ];
   for (const [change, text] of cases) {
     const p = published();

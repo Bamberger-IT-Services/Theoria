@@ -57,8 +57,6 @@ function uniqueIds(list, message) {
   if (new Set(list.map((item) => item?.id)).size !== list.length) throw Error(message);
 }
 export const SLUG_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,78}[a-z0-9])?$/;
-export const ENQUIRY_MODES = ["service", "mail", "off"];
-const MAIL_PATTERN = /^[^\s@<>"'?&#%,;:()\\]+@[^\s@<>"'?&#%,;:()\\]+\.[^\s@<>"'?&#%,;:()\\]+$/;
 /** Upload je Rundgang. lastUpload gehört dem Server, er nimmt den Wert des Clients nie an. */
 function validateDistribution(d) {
   if (d === undefined) return;
@@ -68,13 +66,6 @@ function validateDistribution(d) {
     throw Error("Der Unterordner darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten.");
   for (const key of ["autoUpdate", "removeOnUnpublish"])
     if (d[key] !== undefined && typeof d[key] !== "boolean") throw Error("Ungültige Upload-Einstellungen.");
-}
-function validateExport(x) {
-  if (x === undefined) return;
-  if (!x || typeof x !== "object" || Array.isArray(x)) throw Error("Ungültige Export-Einstellungen.");
-  if (x.enquiry !== undefined && !ENQUIRY_MODES.includes(x.enquiry)) throw Error("Unbekannte Einstellung für das Anfrageformular.");
-  if (x.mail !== undefined && x.mail !== "" && !(typeof x.mail === "string" && x.mail.length <= 254 && MAIL_PATTERN.test(x.mail)))
-    throw Error("Bitte eine gültige E-Mail-Adresse für Anfragen angeben.");
 }
 function validateRooms(rooms) {
   if (rooms === undefined) return;
@@ -128,7 +119,6 @@ export function validate(p) {
     "showDetails",
     "showAddress",
     "showFloorplan",
-    "enquiriesEnabled",
   ])
     if (p.settings[key] !== undefined && typeof p.settings[key] !== "boolean")
       throw Error("Freigaben müssen Wahrheitswerte sein.");
@@ -139,7 +129,6 @@ export function validate(p) {
   validateRooms(p.rooms);
   validateFloors(p.floors);
   validateDistribution(p.distribution);
-  validateExport(p.export);
   if (!Array.isArray(p.scenes) || p.scenes.length > 100)
     throw Error("Ungültige Raumliste.");
   if (p.scenes.some((s) => !s || typeof s !== "object"))
@@ -269,6 +258,11 @@ const fingerprints = new WeakMap();
 function fingerprint(object, project) {
   if (!fingerprints.has(object)) {
     const { publishedAt, poster, ...rest } = project ? publicSnapshot(project) : object;
+    // Die Anfrage-Funktion ist entfallen (#66): Ihre Freigabe in alten Ständen ist keine Änderung.
+    if (rest.settings && Object.hasOwn(rest.settings, "enquiriesEnabled")) {
+      const { enquiriesEnabled, ...settings } = rest.settings;
+      rest.settings = settings;
+    }
     // Stände ohne Grundriss: Das alte publicSnapshot schrieb floorplan: undefined, die Datei
     // hat dann weder floorplan noch floors, und der Umzug erkennt daran nichts.
     rest.floors ??= [];

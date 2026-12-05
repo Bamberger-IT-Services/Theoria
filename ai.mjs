@@ -369,7 +369,7 @@ export function normalizeBaseUrl(value) {
   if (url.username || url.password)
     throw new AiProblem(
       "input",
-      "Zugangsdaten gehören nicht in die Adresse. Einen Schlüssel trägst du im Feld darunter ein.",
+      "Zugangsdaten gehören nicht in die Adresse. Einen Schlüssel tragen Sie im Feld darunter ein.",
     );
   if (url.search || url.hash)
     throw new AiProblem("input", "Die Adresse darf keine Parameter enthalten.");

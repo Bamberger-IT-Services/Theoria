@@ -16,7 +16,7 @@ PROJEKT=${RUNDGANG_PROJEKT:-theoria}
 
 # ── Antworten (vorbelegt, wenn als Umgebungsvariable gesetzt) ────────────────────────────
 WEBSERVER=${RUNDGANG_WEBSERVER:-}      # ja = Webserver mit HTTPS mitinstallieren, nein = eigener Proxy
-DOMAIN=${RUNDGANG_DOMAIN:-}            # Adresse der Rundgänge, z. B. rundgang.deine-firma.de
+DOMAIN=${RUNDGANG_DOMAIN:-}            # Adresse der Rundgänge, z. B. rundgang.ihre-firma.de
 EMAIL=${RUNDGANG_EMAIL:-}              # für Hinweise der Zertifizierungsstelle, darf leer sein
 VERWALTUNG=${RUNDGANG_VERWALTUNG:-}    # tunnel = nur per SSH-Tunnel, internet = eigene Adresse mit Anmeldung
 ADMIN_DOMAIN=${RUNDGANG_ADMIN_DOMAIN:-}
@@ -67,21 +67,21 @@ fi
 # ── Webserver ────────────────────────────────────────────────────────────────────────────
 echo "Die Rundgänge brauchen einen Webserver mit HTTPS, damit Besucher sie im Internet öffnen können."
 echo "Das Programm kann ihn gleich mitinstallieren (Caddy, das Zertifikat holt er sich selbst)."
-echo "Das geht nur, wenn die Ports 80 und 443 auf diesem Server frei sind und deine Adresse schon auf ihn zeigt."
+echo "Das geht nur, wenn die Ports 80 und 443 auf diesem Server frei sind und Ihre Adresse schon auf ihn zeigt."
 echo
 [ -z "$WEBSERVER" ] && { frage "Webserver mitinstallieren? (j/n)" j; WEBSERVER=$(klein "$ANTWORT"); }
 case "$WEBSERVER" in j|ja|y|yes) WEBSERVER=ja ;; n|nein|no) WEBSERVER=nein ;; *) fehler "Bitte j oder n antworten." ;; esac
 
 if [ "$WEBSERVER" = ja ]; then
-  [ -z "$DOMAIN" ] && { frage "Adresse für die Rundgänge, z. B. rundgang.deine-firma.de" ""; DOMAIN=$ANTWORT; }
+  [ -z "$DOMAIN" ] && { frage "Adresse für die Rundgänge, z. B. rundgang.ihre-firma.de" ""; DOMAIN=$ANTWORT; }
   DOMAIN=$(klein "$DOMAIN")
-  gueltiger_name "$DOMAIN" || fehler "„$DOMAIN“ ist keine gültige Adresse. Beispiel: rundgang.deine-firma.de (ohne https:// und ohne Pfad)."
+  gueltiger_name "$DOMAIN" || fehler "„$DOMAIN“ ist keine gültige Adresse. Beispiel: rundgang.ihre-firma.de (ohne https:// und ohne Pfad)."
   [ "$INTERAKTIV" = 1 ] && [ -z "$EMAIL" ] && { frage "E-Mail-Adresse für Hinweise zum Zertifikat (darf leer bleiben)" ""; EMAIL=$ANTWORT; }
   if [ -n "$EMAIL" ] && ! [[ "$EMAIL" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]]; then fehler "„$EMAIL“ ist keine gültige E-Mail-Adresse."; fi
   echo
-  echo "Die Verwaltung (Editor) ist der Teil, in dem du Rundgänge bearbeitest. Sie sollte nicht für jeden erreichbar sein."
-  echo "  tunnel   Nur auf diesem Server, du öffnest sie bei Bedarf über einen SSH-Tunnel (am sichersten)."
-  echo "  internet Über eine eigene Adresse mit Anmeldung. Besser mit Einschränkung auf deine Büro- oder VPN-Adresse."
+  echo "Die Verwaltung (Editor) ist der Teil, in dem Sie Rundgänge bearbeiten. Sie sollte nicht für jeden erreichbar sein."
+  echo "  tunnel   Nur auf diesem Server, Sie öffnen sie bei Bedarf über einen SSH-Tunnel (am sichersten)."
+  echo "  internet Über eine eigene Adresse mit Anmeldung. Besser mit Einschränkung auf Ihre Büro- oder VPN-Adresse."
   echo
   [ -z "$VERWALTUNG" ] && { frage "Verwaltung: tunnel oder internet?" tunnel; VERWALTUNG=$(klein "$ANTWORT"); }
   case "$VERWALTUNG" in tunnel|internet) ;; *) fehler "Bitte „tunnel“ oder „internet“ angeben." ;; esac
@@ -97,11 +97,11 @@ if [ "$WEBSERVER" = ja ]; then
     PUBLIC_URL="https://$DOMAIN"; ADMIN_URL="http://localhost:3511"
   fi
 else
-  [ -z "$PUBLIC_URL" ] && { frage "Adresse der Rundgänge mit https://, z. B. https://rundgang.deine-firma.de" ""; PUBLIC_URL=$ANTWORT; }
-  [ -z "$ADMIN_URL" ] && { frage "Adresse der Verwaltung mit https://, z. B. https://verwaltung.deine-firma.de" ""; ADMIN_URL=$ANTWORT; }
+  [ -z "$PUBLIC_URL" ] && { frage "Adresse der Rundgänge mit https://, z. B. https://rundgang.ihre-firma.de" ""; PUBLIC_URL=$ANTWORT; }
+  [ -z "$ADMIN_URL" ] && { frage "Adresse der Verwaltung mit https://, z. B. https://verwaltung.ihre-firma.de" ""; ADMIN_URL=$ANTWORT; }
   PUBLIC_URL=$(klein "$PUBLIC_URL"); ADMIN_URL=$(klein "$ADMIN_URL")
-  gueltige_adresse "$PUBLIC_URL" || fehler "„$PUBLIC_URL“ ist keine gültige Adresse. Beispiel: https://rundgang.deine-firma.de (ohne Pfad und ohne / am Ende)."
-  gueltige_adresse "$ADMIN_URL" || fehler "„$ADMIN_URL“ ist keine gültige Adresse. Beispiel: https://verwaltung.deine-firma.de"
+  gueltige_adresse "$PUBLIC_URL" || fehler "„$PUBLIC_URL“ ist keine gültige Adresse. Beispiel: https://rundgang.ihre-firma.de (ohne Pfad und ohne / am Ende)."
+  gueltige_adresse "$ADMIN_URL" || fehler "„$ADMIN_URL“ ist keine gültige Adresse. Beispiel: https://verwaltung.ihre-firma.de"
 fi
 
 # ── Dateien anlegen ──────────────────────────────────────────────────────────────────────
@@ -164,7 +164,7 @@ docker network inspect proxy >/dev/null 2>&1 || docker network create proxy >/de
 echo "Dienst wird gebaut und gestartet. Das dauert beim ersten Mal einige Minuten …"
 docker compose "${DATEIEN[@]}" --env-file "$HIER/.env" -p "$PROJEKT" up -d --build
 
-echo "Warte, bis der Dienst bereit ist …"
+echo "Bitte warten, bis der Dienst bereit ist …"
 BEREIT=0
 for _ in $(seq 1 60); do
   ZUSTAND=$(docker inspect --format '{{.State.Health.Status}}' "${PROJEKT}-rundgaenge-1" 2>/dev/null || true)
@@ -182,7 +182,7 @@ fi
 if [ "$WEBSERVER" = ja ] && [ "$VERWALTUNG" = internet ]; then
   echo "Verwaltung: https://$ADMIN_DOMAIN"
 else
-  echo "Verwaltung per SSH-Tunnel: auf deinem Rechner  ssh -L 3511:127.0.0.1:3511 BENUTZER@ADRESSE-DIESES-SERVERS"
+  echo "Verwaltung per SSH-Tunnel: auf Ihrem Rechner  ssh -L 3511:127.0.0.1:3511 BENUTZER@ADRESSE-DIESES-SERVERS"
   echo "  dann im Browser http://localhost:3511 öffnen."
 fi
 echo "Passwort der Verwaltung anzeigen:  grep EDITOR_PASSWORD $HIER/.env"

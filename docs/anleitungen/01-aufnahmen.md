@@ -7,9 +7,9 @@ zuletzt-geprüft: 2026-11-06
 
 # Aufnahmen vorbereiten
 
-Wofür: Damit aus deinen Fotos ein guter Rundgang wird – mit möglichst wenig Nacharbeit im Editor.
+Wofür: Damit aus Ihren Fotos ein guter Rundgang wird – mit möglichst wenig Nacharbeit im Editor.
 
-## Das brauchst du
+## Das brauchen Sie
 
 - Eine Kamera oder App, die **360°-Kugelpanoramen im Format 2 : 1** (equirektangulär) als JPEG, PNG oder WebP liefert
 - Ein Stativ
@@ -40,7 +40,7 @@ Die Anwendung prüft das beim Hochladen und lehnt ungeeignete Dateien mit Grund 
 ![Upload mit Ergebnis je Datei](../bilder/screens/03-upload-abgelehnt.jpg)
 *Upload mit Ergebnis je Datei*
 
-## So nimmst du auf
+## So nehmen Sie auf
 
 1. **Stativ auf 1,4–1,6 m**, an allen Standorten gleich hoch.
 2. **Immer gleich ausrichten:** Kameravorderseite an jedem Standort zur selben Wand, z. B. zur Straßenseite. Dann reicht später eine Kalibrierung je Geschoss.
